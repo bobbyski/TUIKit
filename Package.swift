@@ -9,6 +9,12 @@ import PackageDescription
 import Foundation
 import CompilerPluginSupport
 
+// ACTIVEUI_STATIC (ActiveUI's convention, set for Linux builds through XCompile):
+// XCompile links the Swift runtime statically on glibc, and a dynamic library
+// cannot be built against a static runtime, so the library goes static there.
+// `getenv`, not `ProcessInfo`: swift.org 6.3.1 crashes on a manifest that reads it.
+let libraryType: Product.Library.LibraryType = getenv("ACTIVEUI_STATIC") != nil ? .static : .dynamic
+
 // The in-house dependencies resolve from local checkouts, not from GitHub.
 //
 // Bobby, 2026-08-22: "live local repos for now — until I finish the CI/CD
@@ -70,7 +76,7 @@ let package = Package(
         // and had nothing to link against.
         .library(
             name: "TUIKit",
-            type: .dynamic,
+            type: libraryType,
             targets: ["TUIKit"]
         ),
         // The source-code editor (Phase 15) is the sibling package
@@ -87,7 +93,9 @@ let package = Package(
         // swift-syntax powers the @Bound data-binding macro only (Data layer,
         // Phase 14.6): the one non-in-house dependency, confined to the macro
         // plugin so the library's runtime stays dependency-free.
-        .package(url: "https://github.com/swiftlang/swift-syntax.git", from: "603.0.0"),
+        // 603 or 604: 604 is Swift 6.4's, which MetaKit (and so UILess) needs;
+        // a graph with both would otherwise fail to resolve.
+        .package(url: "https://github.com/swiftlang/swift-syntax.git", "603.0.0" ..< "605.0.0"),
     ] : []) + [
         // In-house VectorTerminal Graphics wrapper (Phase 10): APC escape
         // sequences, retained vector scene, under-text layer. Raw VTG bytes
