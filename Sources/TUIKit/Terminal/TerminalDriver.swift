@@ -157,11 +157,15 @@ extension TerminalDriver {
 
 extension TerminalDriver {
     /// Default: no system clipboard; the in-process pasteboard still works.
+    ///
+    /// - Parameter text: The text a conforming driver would place on the clipboard; ignored here.
     public func setClipboard(_ text: String) async {}
 
     /// Default: no vector chrome; cells are the whole presentation.
     public var supportsGraphicsChrome: Bool { false }
 
     /// Default: chrome commands are ignored.
+    ///
+    /// - Parameter commands: The frame's chrome, in draw order; ignored here.
     public func presentChrome(_ commands: [ChromeCommand]) async {}
 }

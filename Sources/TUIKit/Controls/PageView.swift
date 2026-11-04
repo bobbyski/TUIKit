@@ -137,6 +137,8 @@ public final class PageView: TUIView {
     }
 
     /// Draws the arrows and dots.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         guard showsControls, bounds.size.width >= 3, bounds.size.height >= 1, !pages.isEmpty else {
             return
@@ -160,6 +162,9 @@ public final class PageView: TUIView {
     }
 
     /// Arrows and PageUp/PageDown turn pages.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         guard key.modifiers.isEmpty else {
             return false
@@ -178,6 +183,9 @@ public final class PageView: TUIView {
     }
 
     /// Clicks on the arrows or dots turn pages.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         guard showsControls, mouse.action == .press, mouse.button == .left,
               mouse.position.y == bounds.size.height - 1 else {

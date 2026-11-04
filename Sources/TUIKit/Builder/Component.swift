@@ -12,12 +12,16 @@
 @MainActor
 public protocol Component {
     /// Produces the concrete view this component describes.
+    ///
+    /// - Returns: The built view, ready to add to a view hierarchy.
     func makeView() -> TUIView
 }
 
 /// Every view is a leaf component: it *is* its own view.
 extension TUIView: Component {
     /// A view is its own component — building returns `self`.
+    ///
+    /// - Returns: This view itself.
     public func makeView() -> TUIView { self }
 }
 
@@ -46,6 +50,8 @@ public protocol Composable: Component {
 
 public extension Composable {
     /// A composable's view is its body's view.
+    ///
+    /// - Returns: The view built from `body`.
     func makeView() -> TUIView { body.makeView() }
 }
 
@@ -57,36 +63,57 @@ public extension Composable {
 @resultBuilder
 public enum NodeBuilder {
     /// Collects a single component.
+    ///
+    /// - Parameter component: The component written in the builder block.
+    /// - Returns: A one-element list holding `component`.
     public static func buildExpression(_ component: any Component) -> [any Component] {
         [component]
     }
 
     /// Collects an already-built component list.
+    ///
+    /// - Parameter components: A list of components written as a single expression.
+    /// - Returns: `components`, unchanged.
     public static func buildExpression(_ components: [any Component]) -> [any Component] {
         components
     }
 
     /// Flattens the block's parts.
+    ///
+    /// - Parameter parts: The component lists of the block's statements, in order.
+    /// - Returns: All parts' components in one list, in order.
     public static func buildBlock(_ parts: [any Component]...) -> [any Component] {
         parts.flatMap { $0 }
     }
 
     /// Keeps the `if` branch's parts (or none).
+    ///
+    /// - Parameter part: The `if` branch's components, or `nil` when the condition is false.
+    /// - Returns: The branch's components, or an empty list.
     public static func buildOptional(_ part: [any Component]?) -> [any Component] {
         part ?? []
     }
 
     /// Keeps the `if` branch's parts.
+    ///
+    /// - Parameter first: The `if` branch's components.
+    /// - Returns: `first`, unchanged.
     public static func buildEither(first: [any Component]) -> [any Component] {
         first
     }
 
     /// Keeps the `else` branch's parts.
+    ///
+    /// - Parameter second: The `else` branch's components.
+    /// - Returns: `second`, unchanged.
     public static func buildEither(second: [any Component]) -> [any Component] {
         second
     }
 
     /// Flattens a `for` loop's parts.
+    ///
+    /// - Parameter parts: The component lists of each loop iteration, in order.
+    /// - Returns: All iterations' components in one list, in order.
     public static func buildArray(_ parts: [[any Component]]) -> [any Component] {
         parts.flatMap { $0 }
     }

@@ -174,6 +174,8 @@ public final class SplitView: TUIView {
     }
 
     /// Draws the divider line, emphasized while focused or dragging.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         guard !isFirstCollapsed else {
             return   // no divider beside a pane that is not there
@@ -206,6 +208,9 @@ public final class SplitView: TUIView {
     }
 
     /// Arrows move the divider; Home/End snap it against the minimums.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         guard key.modifiers.isEmpty, !isFirstCollapsed else {
             return false
@@ -234,6 +239,9 @@ public final class SplitView: TUIView {
     }
 
     /// Press on the divider grabs it; drags follow the pointer.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         switch mouse.action {
         case .press where mouse.button == .left:

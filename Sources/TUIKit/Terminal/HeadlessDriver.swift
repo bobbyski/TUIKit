@@ -43,6 +43,8 @@ public actor HeadlessDriver: TerminalDriver {
     ///     (Phase 10). On, presented chrome commands are recorded for
     ///     assertion; off (the default), the app renders cells only —
     ///     exactly the plain-terminal fallback.
+    ///   - graphicsCapabilities: The capabilities to report while `supportsGraphicsChrome` is on, or `nil` (the
+    ///     default) for ``GraphicsCapabilities/baseline``. Ignored while it is off.
     public init(
         size: Size = Size(width: 80, height: 24),
         supportsGraphicsChrome: Bool = false,
@@ -217,7 +219,7 @@ public actor HeadlessDriver: TerminalDriver {
     /// The most recently presented buffer, cells and all.
     ///
     /// `snapshotText()` throws styling away, which hides anything drawn as a
-    /// coloured space — scrollbars, selection on blank lines, gutter bands.
+    /// colored space — scrollbars, selection on blank lines, gutter bands.
     /// Tests that care about those need the cells.
     ///
     /// - Returns: The buffer, or nil before the first presentation.

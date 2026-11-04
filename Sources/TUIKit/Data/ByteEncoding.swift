@@ -24,6 +24,10 @@ public struct ByteCell: Hashable, Sendable {
     public let byteCount: Int
 
     /// Creates a cell.
+    ///
+    /// - Parameters:
+    ///   - character: The character to show, or `nil` for bytes that have nothing to show.
+    ///   - byteCount: How many bytes the character spans; values below 1 become 1.
     public init(character: Character?, byteCount: Int) {
         self.character = character
         self.byteCount = max(1, byteCount)
@@ -108,6 +112,10 @@ public struct ByteEncoding: Hashable, Sendable {
     }
 
     /// The byte that writes `character`, or nil if this encoding cannot.
+    ///
+    /// - Parameter character: The character to look up.
+    /// - Returns: The byte value from this encoding's table, or `nil` when the character is not in it or the encoding
+    ///   is UTF-8 or UTF-16 (which have no single-byte table).
     public func byte(for character: Character) -> UInt8? {
         guard case let .table(table) = kind else { return nil }
         return table.firstIndex(of: character).map(UInt8.init)
@@ -147,6 +155,9 @@ public struct ByteEncoding: Hashable, Sendable {
     ///
     /// The cells' `byteCount`s add up to `bytes.count` exactly, so a caller
     /// can walk cells and byte offsets together without a second index.
+    ///
+    /// - Parameter bytes: The bytes to decode, in order.
+    /// - Returns: One cell per decoded character; their `byteCount`s add up to `bytes.count`.
     public func cells(for bytes: some Collection<UInt8>) -> [ByteCell] {
         let values = Array(bytes)
         switch kind {
@@ -166,14 +177,20 @@ public struct ByteEncoding: Hashable, Sendable {
     /// a gigabyte, it cannot decode from byte zero to find out what the first
     /// visible byte says -- but it cannot start exactly at the first visible
     /// byte either, or a character straddling the top edge of the screen
-    /// decodes as rubbish.
+    /// decodes as garbage.
     ///
-    /// UTF-8 is self-synchronising: a continuation byte is `10xxxxxx` and a
+    /// UTF-8 is self-synchronizing: a continuation byte is `10xxxxxx` and a
     /// lead byte never is, so scanning back at most three bytes finds the
     /// start of whatever character `offset` is inside. UTF-16 is not
-    /// self-synchronising at all -- `00 41` and `41 00` are both valid and
+    /// self-synchronizing at all -- `00 41` and `41 00` are both valid and
     /// mean different things -- so its alignment is taken from the start of
     /// the data, which is the only place a UTF-16 stream can be said to begin.
+    ///
+    /// - Parameters:
+    ///   - offset: The byte offset the caller wants to show first.
+    ///   - bytes: The data being viewed, from its first byte.
+    /// - Returns: The offset to start decoding from: `offset` itself for a table encoding, at most three bytes earlier
+    ///   for UTF-8, and `offset` rounded down to an even number for UTF-16.
     public func windowStart(before offset: Int, in bytes: some Collection<UInt8>) -> Int {
         switch kind {
         case .table:

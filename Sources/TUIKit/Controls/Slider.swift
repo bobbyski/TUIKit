@@ -30,7 +30,7 @@
 /// One control rather than two: a vertical slider differs from a horizontal
 /// one in which coordinate it reads and which glyphs it draws, and a separate
 /// type would be that difference plus a copy of everything else — the value
-/// clamping, the stepping, the rounding, the focus colour, and every fix any
+/// clamping, the stepping, the rounding, the focus color, and every fix any
 /// of those ever needs.
 @MainActor
 public final class Slider: TUIView {
@@ -147,6 +147,8 @@ public final class Slider: TUIView {
     }
 
     /// Draws the track, end caps, and handle.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let length = trackLength
 
@@ -245,6 +247,9 @@ public final class Slider: TUIView {
     }
 
     /// Arrows step; Home/End jump to the bounds.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         guard key.modifiers.isEmpty else {
             return false
@@ -273,6 +278,9 @@ public final class Slider: TUIView {
     }
 
     /// Click or drag positions the handle.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         switch mouse.action {
         case .press where mouse.button == .left, .drag:

@@ -114,7 +114,7 @@ public final class SlideOut {
     ///
     /// Bobby: *"pin just means doesn't close on action, which is the only way
     /// I envisioned it."* So that is all it means — there is no second
-    /// behaviour hiding behind the word.
+    /// behavior hiding behind the word.
     ///
     /// Unpinned is the drawer: open it, pick a file, it closes behind you.
     /// Pinned is the sidebar you keep.
@@ -229,6 +229,8 @@ public final class SlideOutChrome: TUIView {
     }
 
     /// Fills the background and draws the divider.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let theme = effectiveTheme
         painter.fill(bounds, with: .blank)
@@ -285,6 +287,12 @@ public enum SlideOutLayout {
         public var isOpen: Bool
 
         /// Creates a request.
+        ///
+        /// - Parameters:
+        ///   - edge: Which edge.
+        ///   - length: Preferred length.
+        ///   - minimumLength: Smallest useful length. Defaults to 1.
+        ///   - isOpen: Whether it is showing at all. Defaults to `true`.
         public init(
             edge: SlideOutEdge,
             length: Int,
@@ -461,6 +469,9 @@ public extension Window {
     }
 
     /// The slide-out on an edge, when one was added.
+    ///
+    /// - Parameter edge: The edge to look on.
+    /// - Returns: The slide-out added on that edge, or `nil` when there is none.
     func slideOut(at edge: SlideOutEdge) -> SlideOut? {
         slideOuts.first { $0.edge == edge }
     }
@@ -469,6 +480,9 @@ public extension Window {
     ///
     /// Focus is not decoration: a keyboard user who opens a panel they cannot
     /// reach has an open panel and no way to use it.
+    ///
+    /// - Parameter edge: The slide-out's edge. Nothing happens when there is none or it is already
+    ///   open.
     func openSlideOut(_ edge: SlideOutEdge) {
         guard let slideOut = slideOut(at: edge), !slideOut.isOpen else {
             return
@@ -486,6 +500,9 @@ public extension Window {
     }
 
     /// Closes a slide-out and restores focus to whatever had it before.
+    ///
+    /// - Parameter edge: The slide-out's edge. Nothing happens when there is none or it is already
+    ///   closed.
     func closeSlideOut(_ edge: SlideOutEdge) {
         guard let slideOut = slideOut(at: edge), slideOut.isOpen else {
             return
@@ -503,6 +520,8 @@ public extension Window {
     }
 
     /// Opens a closed slide-out, closes an open one.
+    ///
+    /// - Parameter edge: The slide-out's edge. Nothing happens when there is none.
     func toggleSlideOut(_ edge: SlideOutEdge) {
         guard let slideOut = slideOut(at: edge) else {
             return

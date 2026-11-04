@@ -16,6 +16,11 @@ extension TerminalColor: Codable {
     // Encoded as a single string: "#RRGGBB", a named color's name, "standard",
     // or "palette:N".
     /// Decodes from the theme-file spelling (see the type's Codable notes).
+    ///
+    /// Accepts `"standard"`, a named color's name (`"brightRed"`), `"palette:N"` (0–255) or `"#RRGGBB"`.
+    ///
+    /// - Parameter decoder: The decoder to read the string from.
+    /// - Throws: `DecodingError` when the value is not a string or not one of those spellings.
     public init(from decoder: Decoder) throws {
         let string = try decoder.singleValueContainer().decode(String.self)
 
@@ -39,6 +44,9 @@ extension TerminalColor: Codable {
     }
 
     /// Encodes as the theme-file spelling.
+    ///
+    /// - Parameter encoder: The encoder to write the string to.
+    /// - Throws: Any error the encoder raises.
     public func encode(to encoder: Encoder) throws {
         var container = encoder.singleValueContainer()
         try container.encode(themeString)
@@ -76,6 +84,12 @@ extension CellFlags: Codable {
     ]
 
     /// Decodes from an array of flag names.
+    ///
+    /// Recognized names are `bold`, `dim`, `italic`, `underline`, `inverse` and `strikethrough`; other names are
+    /// skipped.
+    ///
+    /// - Parameter decoder: The decoder to read the array from.
+    /// - Throws: `DecodingError` when the value is not an array of strings.
     public init(from decoder: Decoder) throws {
         let raw = try decoder.singleValueContainer().decode([String].self)
         var flags: CellFlags = []
@@ -90,6 +104,9 @@ extension CellFlags: Codable {
     }
 
     /// Encodes as an array of flag names.
+    ///
+    /// - Parameter encoder: The encoder to write the array to.
+    /// - Throws: Any error the encoder raises.
     public func encode(to encoder: Encoder) throws {
         var container = encoder.singleValueContainer()
         try container.encode(Self.names.filter { contains($0.flag) }.map(\.name))
@@ -98,6 +115,9 @@ extension CellFlags: Codable {
 
 extension BorderStyle: Codable {
     /// Decodes from the style's raw-value name.
+    ///
+    /// - Parameter decoder: The decoder to read the name (`none`, `single`, `rounded` or `double`) from.
+    /// - Throws: `DecodingError` when the value is not a string or names no border style.
     public init(from decoder: Decoder) throws {
         let raw = try decoder.singleValueContainer().decode(String.self)
 
@@ -112,6 +132,9 @@ extension BorderStyle: Codable {
     }
 
     /// Encodes as the style's raw-value name.
+    ///
+    /// - Parameter encoder: The encoder to write the name to.
+    /// - Throws: Any error the encoder raises.
     public func encode(to encoder: Encoder) throws {
         var container = encoder.singleValueContainer()
         try container.encode(rawValue)
@@ -123,10 +146,15 @@ extension BorderStyle: Codable {
 /// Where a view lives, which selects the palette it resolves through. `nil`
 /// (on a view) means "follow the parent"; unresolved falls back to `base`.
 public enum ThemeContext: String, Codable, Sendable, CaseIterable {
+    /// The backdrop behind the windows.
     case desktop
+    /// The document window: editors, tables, the thing the app is about.
     case contentWindow
+    /// Supporting windows: forms, inspectors, pickers and sheets.
     case secondaryWindows
+    /// Dialogs; `Dialog` sets this itself.
     case modalWindows
+    /// Strips that should match the document rather than the chrome; resolves through `contentWindow`, then `base`.
     case accessoryView
 
     /// Menu dropdowns, pop-up lists, context menus. Floating chrome pins
@@ -201,6 +229,18 @@ public struct VectorChrome: Codable, Hashable, Sendable {
         public var auxiliarySymbolColor: TerminalColor?
 
         /// Creates a titlebar style.
+        ///
+        /// - Parameters:
+        ///   - topColor: Gradient color at the bar's top edge.
+        ///   - bottomColor: Gradient color at the bar's bottom edge.
+        ///   - cornerRadius: Top-corner radius in cell heights, or `nil` for the default (0.35).
+        ///   - strokeColor: A thin outline over the bar, or `nil` for none.
+        ///   - textColor: Title text color, or `nil` for the header slot's foreground.
+        ///   - buttonPlacement: Which side the window buttons go on, or `nil` for trailing.
+        ///   - closeButtonColor: Fill of the circular close button.
+        ///   - closeSymbolColor: Color of the `×` glyph over the close circle, or `nil` for the default.
+        ///   - auxiliaryButtonColor: Fill of the maximize/restore button, or `nil` for a dimmer take on the close fill.
+        ///   - auxiliarySymbolColor: Color of the glyph over the maximize circle, or `nil` for the default.
         public init(
             topColor: ChromeColor,
             bottomColor: ChromeColor,
@@ -253,6 +293,16 @@ public struct VectorChrome: Codable, Hashable, Sendable {
         public var pressedBottomColor: ChromeColor?
 
         /// Creates a button style.
+        ///
+        /// - Parameters:
+        ///   - topColor: Gradient color at the pill's top edge.
+        ///   - bottomColor: Gradient color at the pill's bottom edge.
+        ///   - strokeColor: A thin outline around the pill, or `nil` for none.
+        ///   - cornerRadius: Corner radius in cell heights, or `nil` for the default (0.4).
+        ///   - textColor: Label color, or `nil` for the theme's `buttonForeground`.
+        ///   - focusStrokeColor: Outline while the button has keyboard focus, or `nil` for none.
+        ///   - pressedTopColor: Gradient top while pressed, or `nil` for the resting bottom color.
+        ///   - pressedBottomColor: Gradient bottom while pressed, or `nil` for the resting top color.
         public init(
             topColor: ChromeColor,
             bottomColor: ChromeColor,
@@ -284,6 +334,10 @@ public struct VectorChrome: Codable, Hashable, Sendable {
         public var bottomColor: ChromeColor
 
         /// Creates a backdrop style.
+        ///
+        /// - Parameters:
+        ///   - topColor: Gradient color at the screen top.
+        ///   - bottomColor: Gradient color at the screen bottom.
         public init(topColor: ChromeColor, bottomColor: ChromeColor) {
             self.topColor = topColor
             self.bottomColor = bottomColor
@@ -293,7 +347,7 @@ public struct VectorChrome: Codable, Hashable, Sendable {
     /// How the vector layer fills the SURFACES — window bodies and the
     /// chrome strips over them — when the theme wants them translucent.
     ///
-    /// Cells cannot be part-way transparent: a cell either carries a colour
+    /// Cells cannot be part-way transparent: a cell either carries a color
     /// or it carries the terminal's default, and the terminal decides how
     /// solid that default is. So a translucent surface is drawn by the
     /// vector layer under the text, and the cells above it are cleared to the
@@ -313,6 +367,10 @@ public struct VectorChrome: Codable, Hashable, Sendable {
         public var cornerRadius: Double?
 
         /// Creates a surface style.
+        ///
+        /// - Parameters:
+        ///   - windowFill: Fill behind a window's body; usually translucent.
+        ///   - cornerRadius: Corner radius for the fill in cell heights, or `nil` for square corners.
         public init(windowFill: ChromeColor, cornerRadius: Double? = nil) {
             self.windowFill = windowFill
             self.cornerRadius = cornerRadius
@@ -336,6 +394,13 @@ public struct VectorChrome: Codable, Hashable, Sendable {
     public var windowShadow: ChromeColor?
 
     /// Creates a vector chrome block.
+    ///
+    /// - Parameters:
+    ///   - titleBar: Titlebar styling, or `nil` to keep the cell-drawn top border.
+    ///   - button: Button styling, or `nil` to keep cell-drawn buttons.
+    ///   - desktop: Desktop backdrop, or `nil` to keep the cell-filled desktop.
+    ///   - windowShadow: Shadow color behind floating windows, or `nil` for none.
+    ///   - surface: Translucent surface fills, or `nil` for solid cell backgrounds.
     public init(
         titleBar: TitleBar? = nil,
         button: Button? = nil,
@@ -589,6 +654,7 @@ public struct ResolvedTheme: Hashable, Sendable {
     /// A custom stylesheet property's color value, when it is one.
     ///
     /// - Parameter name: The property name as written in the sheet.
+    /// - Returns: The property's color, or `nil` when it is unset or holds a flag, border style or text.
     public func customColor(_ name: String) -> TerminalColor? {
         if case .color(let color) = custom[name] {
             return color
@@ -662,6 +728,10 @@ public struct ResolvedTheme: Hashable, Sendable {
     /// themes derive both from the accent, so a default button's pill and the
     /// mnemonic collide), the letter keeps the face's own foreground instead —
     /// the attributes (underline) still mark it, and it stays visible.
+    ///
+    /// - Parameter base: The style of the surface the letter sits on.
+    /// - Returns: `base` with the accelerator color as foreground (unless it matches `base`'s background) and the
+    ///   accelerator attributes added.
     public func accelerator(over base: CellStyle) -> CellStyle {
         var style = base
 
@@ -680,6 +750,9 @@ public struct ResolvedTheme: Hashable, Sendable {
     /// from the slots every theme already has — `chartAccent`,
     /// `warningAccent`, `errorAccent`, `foreground` — so charts are legible
     /// under any theme, colorless ones included.
+    ///
+    /// - Parameter index: The series index, 0-based; any integer, including a negative one, wraps around the palette.
+    /// - Returns: The palette color for that series.
     public func chartData(_ index: Int) -> TerminalColor {
         let palette = chartDataColors.isEmpty
             ? [chartAccent, warningAccent, errorAccent, foreground]
@@ -714,6 +787,9 @@ public struct ResolvedTheme: Hashable, Sendable {
     /// handle's visibility with it. No cue beats an invisible control: the
     /// same rule colorless themes already follow (`.standard` accent → no
     /// recolor), extended to accents that merely match this surface.
+    ///
+    /// - Parameter background: The surface the cue is drawn over.
+    /// - Returns: The accent, or `nil` when it is `.standard` or equals `background`.
     public func cueAccent(over background: TerminalColor) -> TerminalColor? {
         guard accent != .standard, accent != background else {
             return nil
@@ -748,6 +824,16 @@ public struct Theme: Codable, Hashable, Sendable {
     public var menus: ThemePalette?
 
     /// Creates a theme from a base palette and optional per-context overlays.
+    ///
+    /// - Parameters:
+    ///   - name: The theme's display name.
+    ///   - base: The complete palette every context falls back to.
+    ///   - desktop: Overlay for the desktop context, or `nil`.
+    ///   - contentWindow: Overlay for content windows, or `nil`.
+    ///   - secondaryWindows: Overlay for secondary windows, or `nil`.
+    ///   - modalWindows: Overlay for modal windows, or `nil`.
+    ///   - accessoryView: Overlay for accessory views, or `nil`.
+    ///   - menus: Overlay for menus and pop-up lists, or `nil` to use `base`.
     public init(
         name: String,
         base: ThemePalette,
@@ -773,6 +859,9 @@ public struct Theme: Codable, Hashable, Sendable {
     /// Fallback chains: `accessoryView` → `contentWindow` → `base`; every other
     /// context → `base`. First non-`nil` value in the chain wins; `base` is
     /// assumed complete (any hole falls back to `.standard` / `.single`).
+    ///
+    /// - Parameter context: The context to resolve for, or `nil` (the default) for `base` alone.
+    /// - Returns: A theme with every slot filled.
     public func resolved(for context: ThemeContext? = nil) -> ResolvedTheme {
         let chain = paletteChain(for: context)
 

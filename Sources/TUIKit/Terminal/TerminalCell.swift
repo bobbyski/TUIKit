@@ -21,8 +21,11 @@ public enum TerminalColor: Hashable, Sendable {
 
     /// The 16 named ANSI colors.
     public enum NamedColor: String, CaseIterable, Hashable, Sendable {
+        /// The eight standard colors (SGR 30–37 foreground, 40–47 background).
         case black, red, green, yellow, blue, magenta, cyan, white
+        /// The bright variants of black, red, green and yellow (SGR 90–93 foreground, 100–103 background).
         case brightBlack, brightRed, brightGreen, brightYellow
+        /// The bright variants of blue, magenta, cyan and white (SGR 94–97 foreground, 104–107 background).
         case brightBlue, brightMagenta, brightCyan, brightWhite
     }
 }
@@ -107,7 +110,7 @@ public struct TerminalCell: Hashable, Sendable {
     /// the glyph in the cell before it, so nothing is emitted here — but the
     /// cell still exists, still carries style, and still occupies a grid
     /// position. Without it there is no way to say "this position belongs to
-    /// my neighbour", and writing anything at all in it displaces every cell
+    /// my neighbor", and writing anything at all in it displaces every cell
     /// after it on the row.
     public var isContinuation: Bool = false
 

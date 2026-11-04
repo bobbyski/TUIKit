@@ -140,6 +140,8 @@ public final class RangeSlider: TUIView {
     }
 
     /// Draws the track, the span between the thumbs, and the thumbs.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let length = bounds.size.width
 
@@ -182,6 +184,9 @@ public final class RangeSlider: TUIView {
 
     /// Arrows move the active thumb, Home/End send it to its bound, Space
     /// switches thumbs.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         guard key.modifiers.isEmpty else {
             return false
@@ -214,6 +219,9 @@ public final class RangeSlider: TUIView {
     }
 
     /// A press grabs the nearest thumb; drags keep moving it.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         switch mouse.action {
         case .press where mouse.button == .left:

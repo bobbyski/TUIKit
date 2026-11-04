@@ -77,7 +77,7 @@ public struct Section {
 /// One row of a `Form`: a field, or a section header.
 @MainActor
 public enum FormEntry {
-    /// A labelled control.
+    /// A labeled control.
     case field(Field)
 
     /// A header spanning both columns.
@@ -89,20 +89,41 @@ public enum FormEntry {
 @resultBuilder
 public enum FormBuilder {
     /// Collects a single field.
+    ///
+    /// - Parameter field: The field written in the builder block.
+    /// - Returns: A one-element list holding `field` as a field entry.
     public static func buildExpression(_ field: Field) -> [FormEntry] { [.field(field)] }
     /// Collects a section: its header, then its fields.
+    ///
+    /// - Parameter section: The section written in the builder block.
+    /// - Returns: A header entry for the section's title, followed by one field entry per field.
     public static func buildExpression(_ section: Section) -> [FormEntry] {
         [.header(section.title)] + section.fields.map { .field($0) }
     }
     /// Flattens the block's parts.
+    ///
+    /// - Parameter parts: The entry lists of the block's statements, in order.
+    /// - Returns: All parts' entries in one list, in order.
     public static func buildBlock(_ parts: [FormEntry]...) -> [FormEntry] { parts.flatMap { $0 } }
     /// Keeps the `if` branch's parts (or none).
+    ///
+    /// - Parameter part: The `if` branch's entries, or `nil` when the condition is false.
+    /// - Returns: The branch's entries, or an empty list.
     public static func buildOptional(_ part: [FormEntry]?) -> [FormEntry] { part ?? [] }
     /// Keeps the `if` branch's parts.
+    ///
+    /// - Parameter first: The `if` branch's entries.
+    /// - Returns: `first`, unchanged.
     public static func buildEither(first: [FormEntry]) -> [FormEntry] { first }
     /// Keeps the `else` branch's parts.
+    ///
+    /// - Parameter second: The `else` branch's entries.
+    /// - Returns: `second`, unchanged.
     public static func buildEither(second: [FormEntry]) -> [FormEntry] { second }
     /// Flattens a `for` loop's parts.
+    ///
+    /// - Parameter parts: The entry lists of each loop iteration, in order.
+    /// - Returns: All iterations' entries in one list, in order.
     public static func buildArray(_ parts: [[FormEntry]]) -> [FormEntry] { parts.flatMap { $0 } }
 }
 

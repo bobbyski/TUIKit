@@ -107,6 +107,10 @@ public final class TextView: TUIView {
         }
 
         /// Creates a selection.
+        ///
+        /// - Parameters:
+        ///   - anchor: Where the selection started (it stays put).
+        ///   - head: Where the selection ends (the caret).
         public init(anchor: Point, head: Point) {
             self.anchor = anchor
             self.head = head
@@ -166,7 +170,7 @@ public final class TextView: TUIView {
         selection = nil
     }
 
-    /// Foreground colour per LINE, for a view showing text that means
+    /// Foreground color per LINE, for a view showing text that means
     /// different things.
     ///
     /// A transcript is the case: an error in the same ink as an answer is an
@@ -185,6 +189,8 @@ public final class TextView: TUIView {
 
     /// Draws the visible wrapped rows, the cursor, and — when the content
     /// overflows — a proportional scroll indicator in the reserved last column.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let height = bounds.size.height
         let width = bounds.size.width
@@ -273,6 +279,9 @@ public final class TextView: TUIView {
     // MARK: - Keyboard
 
     /// Movement and editing keys (Tab is left for focus movement).
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         // Clipboard first: the guard below rejects every modified key, which
         // is why ^V did nothing in a commit message box.
@@ -368,6 +377,9 @@ public final class TextView: TUIView {
     // MARK: - Mouse
 
     /// Click places the cursor (or works the scrollbar); the wheel scrolls.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         let height = bounds.size.height
 
@@ -605,6 +617,10 @@ public final class TextView: TUIView {
     /// the caret at `head`. Equal points leave a bare caret there.
     ///
     /// Points are logical: `y` a line, `x` a character within it.
+    ///
+    /// - Parameters:
+    ///   - anchor: The fixed end.
+    ///   - head: The moving end, where the caret goes.
     public func select(from anchor: Point, to head: Point) {
         let start = clamped(anchor)
         let end = clamped(head)
@@ -615,6 +631,8 @@ public final class TextView: TUIView {
     }
 
     /// Puts the caret at a point, clamped into the text, selecting nothing.
+    ///
+    /// - Parameter point: Where the caret goes: `y` a line, `x` a character within it.
     public func placeCursor(at point: Point) {
         select(from: point, to: point)
     }
@@ -622,6 +640,8 @@ public final class TextView: TUIView {
     /// Inserts text at the caret, replacing the selection, as typing it would:
     /// newlines split lines, and `onChanged` fires once. Works on a read-only
     /// view too — it is the host editing, not the user.
+    ///
+    /// - Parameter string: The text to insert. An empty string changes nothing.
     public func insertAtCursor(_ string: String) {
         guard !string.isEmpty else {
             return

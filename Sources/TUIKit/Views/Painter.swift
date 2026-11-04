@@ -307,8 +307,8 @@ public struct Painter {
     /// text on top; the charts, `Canvas`, and the sibling packages (diagrams)
     /// all do exactly this.
     ///
-    /// - Parameter base: The base style the new painter substitutes for
-    ///   `.standard`; `CellStyle()` means the terminal's own colours.
+    /// - Parameter newBase: The base style the new painter substitutes for
+    ///   `.standard`; `CellStyle()` means the terminal's own colors.
     /// - Returns: A painter over the same target with that base.
     public func withBase(_ newBase: CellStyle) -> Painter {
         Painter(

@@ -142,6 +142,8 @@ public final class LogView: TUIView {
     }
 
     /// Creates a log view.
+    ///
+    /// - Parameter store: The store whose entries the view shows; defaults to the shared store.
     public init(store: LogStore = .shared) {
         self.store = store
         super.init(frame: .zero)
@@ -342,6 +344,8 @@ public final class LogView: TUIView {
     /// of them is the wrong shape for that. An opened entry ignores
     /// ``maximumLines``; double-click (or toggle) again to shut it. An app
     /// that wants a window of its own has ``onSelect`` and can build one.
+    ///
+    /// - Parameter entry: The entry to open or close, matched by its `id`.
     public func toggleExpanded(_ entry: LogEntry) {
         if expandedEntries.remove(entry.id) == nil {
             expandedEntries.insert(entry.id)

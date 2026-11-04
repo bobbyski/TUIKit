@@ -19,6 +19,8 @@ import OSLog
 /// logged.
 public protocol LogDestination: AnyObject, Sendable {
     /// Handles one entry.
+    ///
+    /// - Parameter entry: The entry, already past the logger's level filter.
     func receive(_ entry: LogEntry)
 
     /// Finishes any pending work. Called by ``TUILogger/flush()``.
@@ -27,6 +29,7 @@ public protocol LogDestination: AnyObject, Sendable {
 
 /// A destination that has nothing to finish need not say so.
 public extension LogDestination {
+    /// Does nothing; a destination that buffers overrides it.
     func flush() {}
 }
 
@@ -66,6 +69,10 @@ public final class ConsoleLogDestination: LogDestination, @unchecked Sendable {
     }
 
     /// Creates a console destination.
+    ///
+    /// - Parameters:
+    ///   - usesColor: Whether messages are colored with their level's ink through ANSI escape codes; defaults to `false`.
+    ///   - formatter: How lines are laid out; defaults to ``LogLineFormatter/standard``.
     public init(usesColor: Bool = false, formatter: LogLineFormatter = .standard) {
         format = formatter
         color = usesColor
@@ -73,6 +80,8 @@ public final class ConsoleLogDestination: LogDestination, @unchecked Sendable {
 
     /// Prints one entry, coloring the message only — a colored timestamp is
     /// noise, and the escape codes would land in a file if anybody piped this.
+    ///
+    /// - Parameter entry: The entry to print.
     public func receive(_ entry: LogEntry) {
         let (format, color) = lock.withLock { (self.format, self.color) }
 
@@ -122,11 +131,15 @@ public final class OSLogDestination: LogDestination, @unchecked Sendable {
     /// One `os.Logger` per category, made once and kept, so Console.app's
     /// category filter is the same filter ``LogView`` offers and the two
     /// views of one log agree.
+    ///
+    /// - Parameter subsystem: The unified log subsystem; defaults to the main bundle's identifier, or `TUIKit`.
     public init(subsystem: String = Bundle.main.bundleIdentifier ?? "TUIKit") {
         self.subsystem = subsystem
     }
 
     /// Hands one entry to the `os.Logger` for its category.
+    ///
+    /// - Parameter entry: The entry to send, at the `OSLogType` its level maps to.
     public func receive(_ entry: LogEntry) {
         logger(for: entry.category).log(
             level: Self.osLevel(entry.level),
@@ -219,6 +232,8 @@ public final class FileLogDestination: LogDestination, @unchecked Sendable {
 
     /// Appends one entry, rolling the file over if it has grown past its
     /// limit.
+    ///
+    /// - Parameter entry: The entry to append, formatted as one or more lines.
     public func receive(_ entry: LogEntry) {
         let line = formatter.string(for: entry) + "\n"
 

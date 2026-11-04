@@ -32,18 +32,39 @@ public extension Component {
 @resultBuilder
 public enum GridRowBuilder {
     /// Wraps a bare component in a single-span cell.
+    ///
+    /// - Parameter component: The component written in the row's builder block.
+    /// - Returns: A one-element list holding a cell that spans one column.
     public static func buildExpression(_ component: any Component) -> [GridCell] { [GridCell(component: component)] }
     /// Collects an explicit (spanning) cell.
+    ///
+    /// - Parameter cell: The cell written in the row's builder block.
+    /// - Returns: A one-element list holding `cell`.
     public static func buildExpression(_ cell: GridCell) -> [GridCell] { [cell] }
     /// Flattens the block's parts.
+    ///
+    /// - Parameter parts: The cell lists of the block's statements, in order.
+    /// - Returns: All parts' cells in one list, in order.
     public static func buildBlock(_ parts: [GridCell]...) -> [GridCell] { parts.flatMap { $0 } }
     /// Keeps the `if` branch's parts (or none).
+    ///
+    /// - Parameter part: The `if` branch's cells, or `nil` when the condition is false.
+    /// - Returns: The branch's cells, or an empty list.
     public static func buildOptional(_ part: [GridCell]?) -> [GridCell] { part ?? [] }
     /// Keeps the `if` branch's parts.
+    ///
+    /// - Parameter first: The `if` branch's cells.
+    /// - Returns: `first`, unchanged.
     public static func buildEither(first: [GridCell]) -> [GridCell] { first }
     /// Keeps the `else` branch's parts.
+    ///
+    /// - Parameter second: The `else` branch's cells.
+    /// - Returns: `second`, unchanged.
     public static func buildEither(second: [GridCell]) -> [GridCell] { second }
     /// Flattens a `for` loop's parts.
+    ///
+    /// - Parameter parts: The cell lists of each loop iteration, in order.
+    /// - Returns: All iterations' cells in one list, in order.
     public static func buildArray(_ parts: [[GridCell]]) -> [GridCell] { parts.flatMap { $0 } }
 }
 
@@ -66,16 +87,34 @@ public struct GridRow {
 @resultBuilder
 public enum GridBuilder {
     /// Collects a single row.
+    ///
+    /// - Parameter row: The row written in the grid's builder block.
+    /// - Returns: A one-element list holding `row`.
     public static func buildExpression(_ row: GridRow) -> [GridRow] { [row] }
     /// Flattens the block's parts.
+    ///
+    /// - Parameter parts: The row lists of the block's statements, in order.
+    /// - Returns: All parts' rows in one list, in order.
     public static func buildBlock(_ parts: [GridRow]...) -> [GridRow] { parts.flatMap { $0 } }
     /// Keeps the `if` branch's parts (or none).
+    ///
+    /// - Parameter part: The `if` branch's rows, or `nil` when the condition is false.
+    /// - Returns: The branch's rows, or an empty list.
     public static func buildOptional(_ part: [GridRow]?) -> [GridRow] { part ?? [] }
     /// Keeps the `if` branch's parts.
+    ///
+    /// - Parameter first: The `if` branch's rows.
+    /// - Returns: `first`, unchanged.
     public static func buildEither(first: [GridRow]) -> [GridRow] { first }
     /// Keeps the `else` branch's parts.
+    ///
+    /// - Parameter second: The `else` branch's rows.
+    /// - Returns: `second`, unchanged.
     public static func buildEither(second: [GridRow]) -> [GridRow] { second }
     /// Flattens a `for` loop's parts.
+    ///
+    /// - Parameter parts: The row lists of each loop iteration, in order.
+    /// - Returns: All iterations' rows in one list, in order.
     public static func buildArray(_ parts: [[GridRow]]) -> [GridRow] { parts.flatMap { $0 } }
 }
 

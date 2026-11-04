@@ -76,6 +76,8 @@ public final class Label: TUIView {
     }
 
     /// Draws the text, aligned and truncated to the bounds.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let width = bounds.size.width
 

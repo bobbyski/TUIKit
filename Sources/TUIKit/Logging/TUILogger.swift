@@ -47,6 +47,8 @@ public final class TUILogger: @unchecked Sendable {
     ///
     /// Public so a test, or a subsystem that wants its own stream, need not
     /// fight over the shared one.
+    ///
+    /// - Parameter label: The label of the serial dispatch queue that delivers entries to destinations.
     public init(label: String = "com.tuikit.log") {
         queue = DispatchQueue(label: label, qos: .utility)
     }
@@ -71,11 +73,18 @@ public final class TUILogger: @unchecked Sendable {
     /// `.warning` while leaving your own code at `.debug`, rather than the
     /// all-or-nothing choice that has everybody logging at error and learning
     /// nothing.
+    ///
+    /// - Parameters:
+    ///   - level: The lowest level logged for `category`, or `nil` to fall back to ``level``.
+    ///   - category: The category to set.
     public func setLevel(_ level: LogLevel?, for category: LogCategory) {
         lock.withLock { overrides[category] = level }
     }
 
     /// The level in force for a category.
+    ///
+    /// - Parameter category: The category to ask about.
+    /// - Returns: The category's own level, if one was set, otherwise ``level``.
     public func level(for category: LogCategory) -> LogLevel {
         lock.withLock { overrides[category] ?? minimum }
     }
@@ -84,6 +93,11 @@ public final class TUILogger: @unchecked Sendable {
     ///
     /// Worth asking before assembling something genuinely expensive that an
     /// autoclosure cannot defer — a hex dump of a megabyte, say.
+    ///
+    /// - Parameters:
+    ///   - level: The level the entry would have.
+    ///   - category: The category the entry would have; defaults to `.app`.
+    /// - Returns: `true` when logging is on and `level` is at or above the level in force for `category`.
     public func isEnabled(_ level: LogLevel, category: LogCategory = .app) -> Bool {
         lock.withLock { isEnabled && level >= (overrides[category] ?? minimum) }
     }
@@ -91,6 +105,9 @@ public final class TUILogger: @unchecked Sendable {
     // MARK: - Destinations
 
     /// Adds a destination and hands back the token that removes it.
+    ///
+    /// - Parameter destination: The destination to receive every entry logged from now on. It is held strongly.
+    /// - Returns: A token to pass to ``remove(_:)``.
     @discardableResult
     public func add(_ destination: LogDestination) -> LogDestinationToken {
         lock.withLock {
@@ -102,6 +119,8 @@ public final class TUILogger: @unchecked Sendable {
     }
 
     /// Removes a destination.
+    ///
+    /// - Parameter token: The token ``add(_:)`` returned. An unknown token does nothing.
     public func remove(_ token: LogDestinationToken) {
         lock.withLock { destinations.removeAll { $0.token == token } }
     }
@@ -117,6 +136,18 @@ public final class TUILogger: @unchecked Sendable {
     // MARK: - Logging
 
     /// Logs a message.
+    ///
+    /// The entry is built on the calling thread and delivered to each destination on the logger's queue, in the
+    /// order it was logged. Nothing is built when logging is off, the level is filtered out, or there are no
+    /// destinations.
+    ///
+    /// - Parameters:
+    ///   - level: How serious the entry is.
+    ///   - message: The text to log. It is evaluated only when the entry gets through the level filter.
+    ///   - category: The part of the program the entry is about; defaults to `.app`.
+    ///   - file: The calling file; leave it to the default, `#fileID`.
+    ///   - line: The calling line; leave it to the default, `#line`.
+    ///   - function: The calling function; leave it to the default, `#function`.
     public func log(_ level: LogLevel,
                     _ message: @autoclosure () -> String,
                     category: LogCategory = .app,
@@ -157,48 +188,104 @@ public final class TUILogger: @unchecked Sendable {
     // MARK: - Shorthands
 
     /// Very fine detail.
+    ///
+    /// - Parameters:
+    ///   - message: The text to log. It is evaluated only when the entry gets through the level filter.
+    ///   - category: The part of the program the entry is about; defaults to `.app`.
+    ///   - file: The calling file; leave it to the default, `#fileID`.
+    ///   - line: The calling line; leave it to the default, `#line`.
+    ///   - function: The calling function; leave it to the default, `#function`.
     public func trace(_ message: @autoclosure () -> String, category: LogCategory = .app,
                       file: String = #fileID, line: Int = #line, function: String = #function) {
         log(.trace, message(), category: category, file: file, line: line, function: function)
     }
 
     /// What the code is doing.
+    ///
+    /// - Parameters:
+    ///   - message: The text to log. It is evaluated only when the entry gets through the level filter.
+    ///   - category: The part of the program the entry is about; defaults to `.app`.
+    ///   - file: The calling file; leave it to the default, `#fileID`.
+    ///   - line: The calling line; leave it to the default, `#line`.
+    ///   - function: The calling function; leave it to the default, `#function`.
     public func debug(_ message: @autoclosure () -> String, category: LogCategory = .app,
                       file: String = #fileID, line: Int = #line, function: String = #function) {
         log(.debug, message(), category: category, file: file, line: line, function: function)
     }
 
     /// Something worth knowing happened.
+    ///
+    /// - Parameters:
+    ///   - message: The text to log. It is evaluated only when the entry gets through the level filter.
+    ///   - category: The part of the program the entry is about; defaults to `.app`.
+    ///   - file: The calling file; leave it to the default, `#fileID`.
+    ///   - line: The calling line; leave it to the default, `#line`.
+    ///   - function: The calling function; leave it to the default, `#function`.
     public func info(_ message: @autoclosure () -> String, category: LogCategory = .app,
                      file: String = #fileID, line: Int = #line, function: String = #function) {
         log(.info, message(), category: category, file: file, line: line, function: function)
     }
 
     /// Worth knowing and worth keeping.
+    ///
+    /// - Parameters:
+    ///   - message: The text to log. It is evaluated only when the entry gets through the level filter.
+    ///   - category: The part of the program the entry is about; defaults to `.app`.
+    ///   - file: The calling file; leave it to the default, `#fileID`.
+    ///   - line: The calling line; leave it to the default, `#line`.
+    ///   - function: The calling function; leave it to the default, `#function`.
     public func notice(_ message: @autoclosure () -> String, category: LogCategory = .app,
                        file: String = #fileID, line: Int = #line, function: String = #function) {
         log(.notice, message(), category: category, file: file, line: line, function: function)
     }
 
     /// Something is off but the program carried on.
+    ///
+    /// - Parameters:
+    ///   - message: The text to log. It is evaluated only when the entry gets through the level filter.
+    ///   - category: The part of the program the entry is about; defaults to `.app`.
+    ///   - file: The calling file; leave it to the default, `#fileID`.
+    ///   - line: The calling line; leave it to the default, `#line`.
+    ///   - function: The calling function; leave it to the default, `#function`.
     public func warning(_ message: @autoclosure () -> String, category: LogCategory = .app,
                         file: String = #fileID, line: Int = #line, function: String = #function) {
         log(.warning, message(), category: category, file: file, line: line, function: function)
     }
 
     /// Something failed.
+    ///
+    /// - Parameters:
+    ///   - message: The text to log. It is evaluated only when the entry gets through the level filter.
+    ///   - category: The part of the program the entry is about; defaults to `.app`.
+    ///   - file: The calling file; leave it to the default, `#fileID`.
+    ///   - line: The calling line; leave it to the default, `#line`.
+    ///   - function: The calling function; leave it to the default, `#function`.
     public func error(_ message: @autoclosure () -> String, category: LogCategory = .app,
                       file: String = #fileID, line: Int = #line, function: String = #function) {
         log(.error, message(), category: category, file: file, line: line, function: function)
     }
 
     /// Something failed that should have been impossible.
+    ///
+    /// - Parameters:
+    ///   - message: The text to log. It is evaluated only when the entry gets through the level filter.
+    ///   - category: The part of the program the entry is about; defaults to `.app`.
+    ///   - file: The calling file; leave it to the default, `#fileID`.
+    ///   - line: The calling line; leave it to the default, `#line`.
+    ///   - function: The calling function; leave it to the default, `#function`.
     public func fault(_ message: @autoclosure () -> String, category: LogCategory = .app,
                       file: String = #fileID, line: Int = #line, function: String = #function) {
         log(.fault, message(), category: category, file: file, line: line, function: function)
     }
 
     /// Logs a thrown error.
+    ///
+    /// - Parameters:
+    ///   - error: The error to log at `.error` level, written as its `String(describing:)` text.
+    ///   - category: The part of the program the entry is about; defaults to `.app`.
+    ///   - file: The calling file; leave it to the default, `#fileID`.
+    ///   - line: The calling line; leave it to the default, `#line`.
+    ///   - function: The calling function; leave it to the default, `#function`.
     public func error(_ error: Error, category: LogCategory = .app,
                       file: String = #fileID, line: Int = #line, function: String = #function) {
         log(.error, "\(error)", category: category, file: file, line: line, function: function)

@@ -86,6 +86,8 @@ public final class RichText: TUIView {
     }
 
     /// Draws the styled lines, truncated to the view's bounds.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let width = bounds.size.width
 

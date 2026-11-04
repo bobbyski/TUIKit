@@ -119,7 +119,11 @@ public final class LevelIndicator: TUIView {
         }
     }
 
-    /// The colour the filled cells wear at the current level.
+    /// The color the filled cells wear at the current level.
+    ///
+    /// - Parameter theme: The theme whose accents to choose from.
+    /// - Returns: The error accent once `value` reaches `criticalLevel`, else the warning accent
+    ///   once it reaches `warningLevel`, else the accent.
     public func fillColor(_ theme: ResolvedTheme) -> TerminalColor {
         if let criticalLevel, value >= criticalLevel {
             return theme.errorAccent
@@ -134,6 +138,8 @@ public final class LevelIndicator: TUIView {
 
     /// Draws filled cells in the accent (or threshold) color, empty cells
     /// de-emphasized.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let theme = effectiveTheme
         var filledStyle = CellStyle()
@@ -172,6 +178,9 @@ public final class LevelIndicator: TUIView {
     }
 
     /// Arrows adjust; Home/End clear/fill (when editable).
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         guard isEditable, key.modifiers.isEmpty else {
             return false
@@ -200,6 +209,9 @@ public final class LevelIndicator: TUIView {
     }
 
     /// Click sets the level; clicking the current level clears to zero.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         guard isEditable, mouse.action == .press, mouse.button == .left,
               mouse.position.x < maximum else {

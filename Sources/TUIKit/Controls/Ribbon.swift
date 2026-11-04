@@ -52,6 +52,8 @@ public final class Ribbon: TUIView {
     private var groups: [(title: String, range: Range<Int>)] = []
 
     /// Creates an empty ribbon.
+    ///
+    /// - Parameter frame: The initial frame. Defaults to `.zero`.
     public override init(frame: Rect = .zero) {
         super.init(frame: frame)
         toolbar.anchors = .fill()
@@ -112,6 +114,8 @@ public final class Ribbon: TUIView {
     }
 
     /// Draws the group captions under the bar.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let theme = effectiveTheme
         painter.fill(bounds, with: TerminalCell(character: " ", style: theme.toolbar))

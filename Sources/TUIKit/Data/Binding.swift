@@ -15,6 +15,10 @@ public struct Binding<Value> {
     public let set: (Value) -> Void
 
     /// Creates a binding from get/set closures (use for value-type models).
+    ///
+    /// - Parameters:
+    ///   - get: Returns the current value; called each time the binding is read.
+    ///   - set: Stores a new value; called each time the binding is written.
     public init(get: @escaping () -> Value, set: @escaping (Value) -> Void) {
         self.get = get
         self.set = set
@@ -33,6 +37,8 @@ public struct Bindings<Root: AnyObject> {
     private let root: Root
 
     /// Wraps a reference-type model.
+    ///
+    /// - Parameter root: The model object whose properties the bindings read and write. It is held strongly.
     public init(_ root: Root) {
         self.root = root
     }
@@ -58,18 +64,35 @@ public protocol Bindable: TUIView {
     associatedtype Value
 
     /// Binds the control's value to a `Binding`, optionally pushing on edit.
+    ///
+    /// Installing a binding does not copy anything yet: call `load()` to fill the control from the model and
+    /// `save()` to write it back.
+    ///
+    /// - Parameters:
+    ///   - binding: The model value to connect.
+    ///   - live: `true` also pushes the control's value into `binding` each time the user changes it.
+    /// - Returns: The control itself, for chaining.
     @discardableResult
     func bind(_ binding: Binding<Value>, live: Bool) -> Self
 }
 
 public extension Bindable {
     /// Binds without live push (the default; sync via `load()`/`save()`).
+    ///
+    /// - Parameter binding: The model value to connect.
+    /// - Returns: The control itself, for chaining.
     @discardableResult
     func bind(_ binding: Binding<Value>) -> Self {
         bind(binding, live: false)
     }
 
     /// Binds directly to a writable key path of a reference-type model.
+    ///
+    /// - Parameters:
+    ///   - root: The model object that owns the property. The binding holds it strongly.
+    ///   - keyPath: The writable property to connect.
+    ///   - live: `true` also pushes the control's value into the property each time the user changes it; defaults to `false`.
+    /// - Returns: The control itself, for chaining.
     @discardableResult
     func bind<Root: AnyObject>(
         _ root: Root,
@@ -118,6 +141,11 @@ public extension TUIView {
 
 extension TextField: Bindable {
     /// Binds the field's text to `binding`; `live` also pushes on every edit.
+    ///
+    /// - Parameters:
+    ///   - binding: The model value to connect; `load()` copies it into the control and `save()` copies the control's value back.
+    ///   - live: `true` also pushes the control's value into `binding` each time the user changes it; `false` leaves pushing to `save()`.
+    /// - Returns: The control itself, for chaining.
     @discardableResult
     public func bind(_ binding: Binding<String>, live: Bool) -> TextField {
         setFieldBinding(pull: { [weak self] in self?.setText(binding.get()) },
@@ -129,6 +157,11 @@ extension TextField: Bindable {
 
 extension ComboBox: Bindable {
     /// Binds the combo box's text to `binding`; `live` also pushes on every edit.
+    ///
+    /// - Parameters:
+    ///   - binding: The model value to connect; `load()` copies it into the control and `save()` copies the control's value back.
+    ///   - live: `true` also pushes the control's value into `binding` each time the user changes it; `false` leaves pushing to `save()`.
+    /// - Returns: The control itself, for chaining.
     @discardableResult
     public func bind(_ binding: Binding<String>, live: Bool) -> ComboBox {
         setFieldBinding(pull: { [weak self] in self?.setText(binding.get()) },
@@ -140,6 +173,11 @@ extension ComboBox: Bindable {
 
 extension SyntaxTextView: Bindable {
     /// Binds the editor's text to `binding`; `live` also pushes on every edit.
+    ///
+    /// - Parameters:
+    ///   - binding: The model value to connect; `load()` copies it into the control and `save()` copies the control's value back.
+    ///   - live: `true` also pushes the control's value into `binding` each time the user changes it; `false` leaves pushing to `save()`.
+    /// - Returns: The control itself, for chaining.
     @discardableResult
     public func bind(_ binding: Binding<String>, live: Bool) -> SyntaxTextView {
         setFieldBinding(pull: { [weak self] in self?.setText(binding.get()) },
@@ -151,6 +189,11 @@ extension SyntaxTextView: Bindable {
 
 extension TextView: Bindable {
     /// Binds the text view's text to `binding`; `live` also pushes on every edit.
+    ///
+    /// - Parameters:
+    ///   - binding: The model value to connect; `load()` copies it into the control and `save()` copies the control's value back.
+    ///   - live: `true` also pushes the control's value into `binding` each time the user changes it; `false` leaves pushing to `save()`.
+    /// - Returns: The control itself, for chaining.
     @discardableResult
     public func bind(_ binding: Binding<String>, live: Bool) -> TextView {
         setFieldBinding(pull: { [weak self] in self?.setText(binding.get()) },
@@ -162,6 +205,11 @@ extension TextView: Bindable {
 
 extension PathControl: Bindable {
     /// Binds the control's path to `binding`; `live` also pushes on every selection.
+    ///
+    /// - Parameters:
+    ///   - binding: The model value to connect; `load()` copies it into the control and `save()` copies the control's value back.
+    ///   - live: `true` also pushes the control's value into `binding` each time the user changes it; `false` leaves pushing to `save()`.
+    /// - Returns: The control itself, for chaining.
     @discardableResult
     public func bind(_ binding: Binding<String>, live: Bool) -> PathControl {
         setFieldBinding(pull: { [weak self] in self?.setPath(binding.get()) },
@@ -173,6 +221,11 @@ extension PathControl: Bindable {
 
 extension Label: Bindable {
     /// Binds the label's text to `binding` (display-only: no live push).
+    ///
+    /// - Parameters:
+    ///   - binding: The model value to connect; `load()` copies it into the control and `save()` copies the control's value back.
+    ///   - live: Ignored: a label is display-only, so it never pushes.
+    /// - Returns: The control itself, for chaining.
     @discardableResult
     public func bind(_ binding: Binding<String>, live: Bool) -> Label {
         setFieldBinding(pull: { [weak self] in self?.text = binding.get() },
@@ -183,6 +236,11 @@ extension Label: Bindable {
 
 extension Checkbox: Bindable {
     /// Binds the checkbox's checked state to `binding`; `live` also pushes on every toggle.
+    ///
+    /// - Parameters:
+    ///   - binding: The model value to connect; `load()` copies it into the control and `save()` copies the control's value back.
+    ///   - live: `true` also pushes the control's value into `binding` each time the user changes it; `false` leaves pushing to `save()`.
+    /// - Returns: The control itself, for chaining.
     @discardableResult
     public func bind(_ binding: Binding<Bool>, live: Bool) -> Checkbox {
         setFieldBinding(pull: { [weak self] in self?.setChecked(binding.get()) },
@@ -194,6 +252,11 @@ extension Checkbox: Bindable {
 
 extension ToggleButton: Bindable {
     /// Binds the button's on state to `binding`; `live` also pushes on every toggle.
+    ///
+    /// - Parameters:
+    ///   - binding: The model value to connect; `load()` copies it into the control and `save()` copies the control's value back.
+    ///   - live: `true` also pushes the control's value into `binding` each time the user changes it; `false` leaves pushing to `save()`.
+    /// - Returns: The control itself, for chaining.
     @discardableResult
     public func bind(_ binding: Binding<Bool>, live: Bool) -> ToggleButton {
         setFieldBinding(pull: { [weak self] in self?.setOn(binding.get()) },
@@ -205,6 +268,11 @@ extension ToggleButton: Bindable {
 
 extension Slider: Bindable {
     /// Binds the slider's value to `binding`; `live` also pushes on every change.
+    ///
+    /// - Parameters:
+    ///   - binding: The model value to connect; `load()` copies it into the control and `save()` copies the control's value back.
+    ///   - live: `true` also pushes the control's value into `binding` each time the user changes it; `false` leaves pushing to `save()`.
+    /// - Returns: The control itself, for chaining.
     @discardableResult
     public func bind(_ binding: Binding<Int>, live: Bool) -> Slider {
         setFieldBinding(pull: { [weak self] in self?.setValue(binding.get()) },
@@ -216,6 +284,11 @@ extension Slider: Bindable {
 
 extension Stepper: Bindable {
     /// Binds the stepper's value to `binding`; `live` also pushes on every change.
+    ///
+    /// - Parameters:
+    ///   - binding: The model value to connect; `load()` copies it into the control and `save()` copies the control's value back.
+    ///   - live: `true` also pushes the control's value into `binding` each time the user changes it; `false` leaves pushing to `save()`.
+    /// - Returns: The control itself, for chaining.
     @discardableResult
     public func bind(_ binding: Binding<Int>, live: Bool) -> Stepper {
         setFieldBinding(pull: { [weak self] in self?.setValue(binding.get()) },
@@ -227,6 +300,11 @@ extension Stepper: Bindable {
 
 extension LevelIndicator: Bindable {
     /// Binds the indicator's value to `binding`; `live` also pushes on every change.
+    ///
+    /// - Parameters:
+    ///   - binding: The model value to connect; `load()` copies it into the control and `save()` copies the control's value back.
+    ///   - live: `true` also pushes the control's value into `binding` each time the user changes it; `false` leaves pushing to `save()`.
+    /// - Returns: The control itself, for chaining.
     @discardableResult
     public func bind(_ binding: Binding<Int>, live: Bool) -> LevelIndicator {
         setFieldBinding(pull: { [weak self] in self?.setValue(binding.get()) },
@@ -238,6 +316,11 @@ extension LevelIndicator: Bindable {
 
 extension TabView: Bindable {
     /// Binds the selected tab index to `binding`; `live` also pushes on every switch.
+    ///
+    /// - Parameters:
+    ///   - binding: The model value to connect; `load()` copies it into the control and `save()` copies the control's value back.
+    ///   - live: `true` also pushes the control's value into `binding` each time the user changes it; `false` leaves pushing to `save()`.
+    /// - Returns: The control itself, for chaining.
     @discardableResult
     public func bind(_ binding: Binding<Int>, live: Bool) -> TabView {
         setFieldBinding(pull: { [weak self] in self?.select(binding.get()) },
@@ -249,6 +332,11 @@ extension TabView: Bindable {
 
 extension SegmentedControl: Bindable {
     /// Binds the selected segment index to `binding`; `live` also pushes on every change.
+    ///
+    /// - Parameters:
+    ///   - binding: The model value to connect; `load()` copies it into the control and `save()` copies the control's value back.
+    ///   - live: `true` also pushes the control's value into `binding` each time the user changes it; `false` leaves pushing to `save()`.
+    /// - Returns: The control itself, for chaining.
     @discardableResult
     public func bind(_ binding: Binding<Int?>, live: Bool) -> SegmentedControl {
         setFieldBinding(pull: { [weak self] in binding.get().map { self?.select($0) } },
@@ -260,6 +348,11 @@ extension SegmentedControl: Bindable {
 
 extension RadioGroup: Bindable {
     /// Binds the selected button index to `binding`; `live` also pushes on every change.
+    ///
+    /// - Parameters:
+    ///   - binding: The model value to connect; `load()` copies it into the control and `save()` copies the control's value back.
+    ///   - live: `true` also pushes the control's value into `binding` each time the user changes it; `false` leaves pushing to `save()`.
+    /// - Returns: The control itself, for chaining.
     @discardableResult
     public func bind(_ binding: Binding<Int?>, live: Bool) -> RadioGroup {
         setFieldBinding(pull: { [weak self] in binding.get().map { self?.select($0) } },
@@ -271,6 +364,11 @@ extension RadioGroup: Bindable {
 
 extension PopUpButton: Bindable {
     /// Binds the selected item index to `binding`; `live` also pushes on every change.
+    ///
+    /// - Parameters:
+    ///   - binding: The model value to connect; `load()` copies it into the control and `save()` copies the control's value back.
+    ///   - live: `true` also pushes the control's value into `binding` each time the user changes it; `false` leaves pushing to `save()`.
+    /// - Returns: The control itself, for chaining.
     @discardableResult
     public func bind(_ binding: Binding<Int?>, live: Bool) -> PopUpButton {
         setFieldBinding(pull: { [weak self] in self?.select(binding.get()) },
@@ -282,6 +380,11 @@ extension PopUpButton: Bindable {
 
 extension ListView: Bindable {
     /// Binds the selected row index to `binding`; `live` also pushes on every change.
+    ///
+    /// - Parameters:
+    ///   - binding: The model value to connect; `load()` copies it into the control and `save()` copies the control's value back.
+    ///   - live: `true` also pushes the control's value into `binding` each time the user changes it; `false` leaves pushing to `save()`.
+    /// - Returns: The control itself, for chaining.
     @discardableResult
     public func bind(_ binding: Binding<Int?>, live: Bool) -> ListView {
         setFieldBinding(pull: { [weak self] in self?.select(binding.get()) },
@@ -293,6 +396,11 @@ extension ListView: Bindable {
 
 extension TableView: Bindable {
     /// Binds the selected row index to `binding`; `live` also pushes on every change.
+    ///
+    /// - Parameters:
+    ///   - binding: The model value to connect; `load()` copies it into the control and `save()` copies the control's value back.
+    ///   - live: `true` also pushes the control's value into `binding` each time the user changes it; `false` leaves pushing to `save()`.
+    /// - Returns: The control itself, for chaining.
     @discardableResult
     public func bind(_ binding: Binding<Int?>, live: Bool) -> TableView {
         setFieldBinding(pull: { [weak self] in self?.select(binding.get()) },
@@ -304,6 +412,11 @@ extension TableView: Bindable {
 
 extension DatePicker: Bindable {
     /// Binds the picker's date to `binding`; `live` also pushes on every change.
+    ///
+    /// - Parameters:
+    ///   - binding: The model value to connect; `load()` copies it into the control and `save()` copies the control's value back.
+    ///   - live: `true` also pushes the control's value into `binding` each time the user changes it; `false` leaves pushing to `save()`.
+    /// - Returns: The control itself, for chaining.
     @discardableResult
     public func bind(_ binding: Binding<Date>, live: Bool) -> DatePicker {
         setFieldBinding(pull: { [weak self] in self?.setDate(binding.get()) },
@@ -315,6 +428,11 @@ extension DatePicker: Bindable {
 
 extension ColorPicker: Bindable {
     /// Binds the picker's color to `binding`; `live` also pushes on every change.
+    ///
+    /// - Parameters:
+    ///   - binding: The model value to connect; `load()` copies it into the control and `save()` copies the control's value back.
+    ///   - live: `true` also pushes the control's value into `binding` each time the user changes it; `false` leaves pushing to `save()`.
+    /// - Returns: The control itself, for chaining.
     @discardableResult
     public func bind(_ binding: Binding<TerminalColor>, live: Bool) -> ColorPicker {
         setFieldBinding(pull: { [weak self] in self?.setColor(binding.get()) },

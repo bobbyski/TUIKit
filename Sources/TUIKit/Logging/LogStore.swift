@@ -29,6 +29,8 @@ public final class LogStore: LogDestination, @unchecked Sendable {
     public let capacity: Int
 
     /// Creates a store.
+    ///
+    /// - Parameter capacity: How many entries to keep; values below 1 become 1. Defaults to 2,000.
     public init(capacity: Int = 2000) {
         self.capacity = max(1, capacity)
         ring = Array(repeating: nil, count: max(1, capacity))
@@ -50,6 +52,8 @@ public final class LogStore: LogDestination, @unchecked Sendable {
 
     /// Keeps one entry, dropping the oldest when the ring is full, and tells
     /// the change handlers on the main actor.
+    ///
+    /// - Parameter entry: The entry to keep.
     public func receive(_ entry: LogEntry) {
         let snapshot: [LogEntry]
         let handlers: [@MainActor @Sendable ([LogEntry]) -> Void]
@@ -92,6 +96,10 @@ public final class LogStore: LogDestination, @unchecked Sendable {
 
     /// Calls `handler` on the main actor whenever the store changes, and
     /// hands back the token that stops it.
+    ///
+    /// - Parameter handler: Called on the main actor with every entry held, oldest first, after each new entry, and
+    ///   with an empty list after ``clear()``.
+    /// - Returns: A token to pass to ``removeHandler(_:)``.
     @discardableResult
     public func onChange(_ handler: @escaping @MainActor @Sendable ([LogEntry]) -> Void) -> LogDestinationToken {
         lock.withLock {
@@ -102,6 +110,8 @@ public final class LogStore: LogDestination, @unchecked Sendable {
     }
 
     /// Stops a change handler.
+    ///
+    /// - Parameter token: The token ``onChange(_:)`` returned. An unknown token does nothing.
     public func removeHandler(_ token: LogDestinationToken) {
         lock.withLock { changeHandlers.removeAll { $0.0 == token.id } }
     }
@@ -112,6 +122,10 @@ public final class LogStore: LogDestination, @unchecked Sendable {
     /// terminal did — fixed columns, and continuation lines hanging under the
     /// message rather than starting at column zero where they read as
     /// separate entries.
+    ///
+    /// - Parameter formatter: How each entry is laid out; defaults to ``LogLineFormatter/file``.
+    /// - Returns: Every entry held, oldest first, one formatted entry per line (multiline messages continue on
+    ///   indented lines).
     public func exported(using formatter: LogLineFormatter = .file) -> String {
         formatter.string(for: entries)
     }

@@ -220,6 +220,8 @@ public final class TabView: TUIView {
     }
 
     /// Draws the tab bar and separator.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let theme = effectiveTheme
         var x = 0
@@ -266,6 +268,9 @@ public final class TabView: TUIView {
     }
 
     /// Left/Right switch tabs.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         guard key.modifiers.isEmpty, !tabs.isEmpty else {
             return false
@@ -286,6 +291,9 @@ public final class TabView: TUIView {
     }
 
     /// Click on a tab title selects it; click its `×` closes it.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         guard mouse.action == .press, mouse.button == .left, mouse.position.y == 0 else {
             return false

@@ -23,6 +23,11 @@ public struct CSSHighlighter: SyntaxHighlighting {
     }
 
     /// Lexes one line. See ``SyntaxHighlighting/highlight(line:state:)``.
+    ///
+    /// - Parameters:
+    ///   - line: One line of source, without its newline.
+    ///   - state: In: the previous line's end state. Out: this line's.
+    /// - Returns: Non-overlapping spans in order; gaps are plain.
     public func highlight(line: String, state: inout HighlightState) -> [HighlightSpan] {
         let characters = Array(line)
         var (inComment, braces) = Self.unpack(state.rawValue)

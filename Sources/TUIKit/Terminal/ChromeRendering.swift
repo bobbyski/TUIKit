@@ -33,6 +33,9 @@ public struct CellPixelMapper: Hashable, Sendable {
     }
 
     /// A cell-space point in canvas pixels.
+    ///
+    /// - Parameter point: A point in cell units (x in columns, y in rows).
+    /// - Returns: The point in canvas pixels, each coordinate rounded to the nearest pixel.
     public func point(_ point: ChromePoint) -> (x: Int, y: Int) {
         (Int((point.x * glyphWidth).rounded()), Int((point.y * glyphHeight).rounded()))
     }
@@ -42,6 +45,9 @@ public struct CellPixelMapper: Hashable, Sendable {
     /// Edges are rounded independently so adjacent rectangles (gradient
     /// strips) stay seamless — width is the distance between the rounded
     /// edges, not a separately rounded width.
+    ///
+    /// - Parameter rect: A rectangle in cell units.
+    /// - Returns: The rectangle in canvas pixels; width and height are never negative.
     public func rect(_ rect: ChromeRect) -> (x: Int, y: Int, width: Int, height: Int) {
         let x0 = Int((rect.x * glyphWidth).rounded())
         let y0 = Int((rect.y * glyphHeight).rounded())
@@ -53,6 +59,9 @@ public struct CellPixelMapper: Hashable, Sendable {
     /// A scalar size (radius, line width — cell-height units) in pixels.
     ///
     /// Non-zero inputs never collapse below one pixel.
+    ///
+    /// - Parameter value: A length in cell-height units.
+    /// - Returns: The length in pixels, rounded; 0 for a value of zero or less, otherwise at least 1.
     public func scalar(_ value: Double) -> Int {
         guard value > 0 else {
             return 0
@@ -133,8 +142,8 @@ public enum ChromeSectorPath {
     /// text ("C c1x c1y c2x c2y x y" per segment), starting from the arc's
     /// start point (which the caller has already moved/lined to).
     ///
-    /// - Parameter clockwise: The direction travelled (an inner donut arc
-    ///   walks back anticlockwise).
+    /// - Parameter clockwise: The direction traveled (an inner donut arc
+    ///   walks back counterclockwise).
     static func arcSegments(
         centerX: Double, centerY: Double, radius: Double,
         from start: Double, to end: Double
@@ -182,6 +191,16 @@ public enum ChromeSectorPath {
     /// The full closed sector path: outer arc clockwise, then either back
     /// along the inner arc (a donut ring) or to the center (a pie slice) —
     /// as one subpath per quarter turn, so every subpath is convex.
+    ///
+    /// - Parameters:
+    ///   - centerX: The center's x, in pixels.
+    ///   - centerY: The center's y, in pixels.
+    ///   - radius: The outer radius, in pixels.
+    ///   - innerRadius: The inner radius, in pixels, for a donut ring; 0 or less draws a pie slice to the center.
+    ///   - start: The start angle, in radians (0 at 12 o'clock, increasing clockwise).
+    ///   - end: The end angle, in radians.
+    /// - Returns: VTG path text: one closed `M … C … L … Z` subpath per quarter turn of sweep, with coordinates
+    ///   rounded to whole pixels.
     public static func payload(
         centerX: Double, centerY: Double,
         radius: Double, innerRadius: Double,

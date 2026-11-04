@@ -233,22 +233,39 @@ public struct StyleDeclaration: Hashable, Sendable {
     /// theme slots. Deliberately not a restriction: unknown names still
     /// parse and land in ``ResolvedTheme/custom``.
     public enum Property: String, Hashable, Sendable, CaseIterable {
+        /// `color`: the text color (the theme's foreground).
         case color
+        /// `background`: the background color.
         case background
+        /// `accent`: the accent color.
         case accent
+        /// `secondary-accent`: the secondary accent color.
         case secondaryAccent = "secondary-accent"
+        /// `chart-axis`: the color of chart axes.
         case chartAxis = "chart-axis"
+        /// `selection-color`: the text color of the selected row, tab or item.
         case selectionColor = "selection-color"
+        /// `selection-background`: the bar behind the selected row, tab or item.
         case selectionBackground = "selection-background"
+        /// `header-color`: the text color of headers.
         case headerColor = "header-color"
+        /// `header-background`: the background of headers.
         case headerBackground = "header-background"
+        /// `toolbar-color`: the text color of toolbars.
         case toolbarColor = "toolbar-color"
+        /// `toolbar-background`: the background of toolbars.
         case toolbarBackground = "toolbar-background"
+        /// `border-color`: the color of borders.
         case borderColor = "border-color"
+        /// `border-background`: the background behind border characters.
         case borderBackground = "border-background"
+        /// `placeholder-color`: the text color of placeholders.
         case placeholderColor = "placeholder-color"
+        /// `placeholder-background`: the background of placeholders.
         case placeholderBackground = "placeholder-background"
+        /// `scrollbar-color`: the scrollbar's thumb and arrows; prefer `tuikit.secondaryControlMarker`.
         case scrollbarColor = "scrollbar-color"
+        /// `scrollbar-background`: the scrollbar's track; prefer `tuikit.secondaryControlBackground`.
         case scrollbarBackground = "scrollbar-background"
 
         // Namespaced spellings of four slots that ordinary CSS words could
@@ -261,7 +278,7 @@ public struct StyleDeclaration: Hashable, Sendable {
         // today stops reading — but these are the ones to write.
 
         /// The scrollbar's moving part: the thumb AND the end arrows, which
-        /// are one colour because they are one control.
+        /// are one color because they are one control.
         case secondaryControlMarker = "tuikit.secondaryControlMarker"
 
         /// The trough the marker travels in.
@@ -272,10 +289,15 @@ public struct StyleDeclaration: Hashable, Sendable {
 
         /// The bar behind it.
         case selectedItemBackgroundColor = "tuikit.selectedItemBackgroundColor"
+        /// `border`: the border style: `none`, `single`, `rounded` or `double`.
         case border
+        /// `bold`: `true` adds the bold attribute, `false` removes it.
         case bold
+        /// `dim`: `true` adds the dim attribute, `false` removes it.
         case dim
+        /// `italic`: `true` adds the italic attribute, `false` removes it.
         case italic
+        /// `underline`: `true` adds the underline attribute, `false` removes it.
         case underline
 
         /// What value form the property takes.
@@ -314,8 +336,11 @@ public struct StyleDeclaration: Hashable, Sendable {
 
     /// A property's value, typed by shape.
     public enum Value: Hashable, Sendable {
+        /// A color: `standard`, a named color, `palette(N)` or `#RRGGBB`.
         case color(TerminalColor)
+        /// A `true` or `false` flag.
         case flag(Bool)
+        /// A border style.
         case border(BorderStyle)
 
         /// Anything that parses as none of the above — kept verbatim for
@@ -335,12 +360,21 @@ public struct StyleDeclaration: Hashable, Sendable {
     }
 
     /// Creates a declaration by name — the open-ended form.
+    ///
+    /// - Parameters:
+    ///   - name: The property name, lowercased kebab-case as the parser writes it. A known name is matched exactly,
+    ///     so a namespaced name must keep its camel case (`tuikit.selectedItemColor`).
+    ///   - value: The value to assign.
     public init(name: String, value: Value) {
         self.name = name
         self.value = value
     }
 
     /// Creates a declaration for a known property.
+    ///
+    /// - Parameters:
+    ///   - property: The known property to set.
+    ///   - value: The value to assign; it should be the shape the property takes (a color, flag or border style).
     public init(property: Property, value: Value) {
         self.init(name: property.rawValue, value: value)
     }
@@ -531,6 +565,10 @@ public struct StyleSelector: Hashable, Sendable {
 
     /// Whether the selector matches a view (walking ancestors for
     /// descendant compounds).
+    ///
+    /// - Parameter view: The view to test.
+    /// - Returns: `true` when the last compound matches `view` and each earlier compound matches some ancestor, in
+    ///   order from the innermost outward.
     @MainActor
     public func matches(_ view: TUIView) -> Bool {
         var compounds = chain

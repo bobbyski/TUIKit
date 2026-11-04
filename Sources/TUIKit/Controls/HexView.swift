@@ -38,7 +38,7 @@ public final class HexView: TUIView {
         }
     }
 
-    /// The address the first byte is labelled with. A window onto a file at
+    /// The address the first byte is labeled with. A window onto a file at
     /// an offset, or a dump of memory, does not start at zero.
     public var baseAddress: UInt64 = 0 {
         didSet { setNeedsDisplay() }
@@ -441,6 +441,10 @@ public final class HexView: TUIView {
 
     // MARK: - Drawing
 
+    /// Draws one grid row per line of bytes below the control bar: the address, the hex bytes in
+    /// their groups, the text column when shown, and the cursor when editable.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let width = bounds.size.width
         let height = bounds.size.height
@@ -594,6 +598,13 @@ public final class HexView: TUIView {
 
     // MARK: - Keys
 
+    /// Arrows move the caret (a nibble at a time across the hex column), Home and End go to the
+    /// row's edges, Page Up and Page Down move a screen of rows, Tab crosses between the hex and
+    /// text columns in a single-byte encoding, and characters type into the byte under the caret
+    /// when editable. Keys with modifiers are not taken.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         guard key.modifiers.isEmpty else {
             return false
@@ -722,6 +733,11 @@ public final class HexView: TUIView {
 
     // MARK: - Mouse
 
+    /// The wheel scrolls three rows; a press on a byte takes focus and puts the caret on that byte
+    /// (and nibble), in whichever column was hit.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         let perRow = bytesThatFit(width: max(1, bounds.size.width))
 

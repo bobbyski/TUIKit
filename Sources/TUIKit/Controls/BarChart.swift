@@ -30,10 +30,16 @@ public final class BarChart: TUIView {
         /// One magnitude per category (missing trailing entries read 0).
         public var values: [Double]
 
-        /// Colour override; `nil` takes the theme's ``ResolvedTheme/chartData(_:)``.
+        /// Color override; `nil` takes the theme's ``ResolvedTheme/chartData(_:)``.
         public var style: CellStyle?
 
         /// Creates a series.
+        ///
+        /// - Parameters:
+        ///   - label: Name shown in the legend.
+        ///   - values: One magnitude per category; missing trailing entries read 0.
+        ///   - style: Color override; `nil` (the default) takes the theme's chart color for the
+        ///     series.
         public init(label: String, values: [Double], style: CellStyle? = nil) {
             self.label = label
             self.values = values
@@ -84,7 +90,7 @@ public final class BarChart: TUIView {
         }
     }
 
-    /// Whether the first row names each series in its colour.
+    /// Whether the first row names each series in its color.
     public var showsLegend = false {
         didSet {
             if showsLegend != oldValue {
@@ -94,6 +100,10 @@ public final class BarChart: TUIView {
     }
 
     /// Creates a bar chart.
+    ///
+    /// - Parameters:
+    ///   - categories: Category labels along the x axis, in order.
+    ///   - series: The plotted series, one bar per category each.
     public init(categories: [String] = [], series: [Series] = []) {
         self.categories = categories
         self.series = series
@@ -107,6 +117,10 @@ public final class BarChart: TUIView {
 
     // MARK: - Drawing
 
+    /// Draws the bars over a zero baseline with y-axis ticks, category labels and, when
+    /// `showsLegend` is on, the legend row.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         painter.fill(bounds, with: .blank)
 

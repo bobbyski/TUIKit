@@ -121,6 +121,8 @@ public final class Stepper: TUIView {
     }
 
     /// Draws the bracket buttons and the right-aligned value.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let buttonStyle = CellStyle(flags: isFirstResponder ? .inverse : [])
         let field = String(value)
@@ -136,6 +138,9 @@ public final class Stepper: TUIView {
     }
 
     /// Up/`+` increments, Down/`-` decrements, Home/End jump to the bounds.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         guard key.modifiers.isEmpty else {
             return false
@@ -164,6 +169,9 @@ public final class Stepper: TUIView {
     }
 
     /// Clicking a bracket button steps in its direction.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         guard mouse.action == .press, mouse.button == .left, mouse.position.y == 0 else {
             return false

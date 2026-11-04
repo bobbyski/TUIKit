@@ -16,7 +16,7 @@
 ///      0    5    10   15
 /// ```
 ///
-/// Each series gets its own marker glyph AND colour, so two series stay
+/// Each series gets its own marker glyph AND color, so two series stay
 /// distinguishable even at the colorless floor. On a VTG terminal points
 /// render as small filled circles at sub-cell positions.
 @MainActor
@@ -30,6 +30,10 @@ public final class ScatterChart: TUIView {
         public var y: Double
 
         /// Creates a point.
+        ///
+        /// - Parameters:
+        ///   - x: Horizontal value.
+        ///   - y: Vertical value.
         public init(x: Double, y: Double) {
             self.x = x
             self.y = y
@@ -44,10 +48,16 @@ public final class ScatterChart: TUIView {
         /// The observations, any order.
         public var points: [DataPoint]
 
-        /// Colour override; `nil` takes the theme's ``ResolvedTheme/chartData(_:)``.
+        /// Color override; `nil` takes the theme's ``ResolvedTheme/chartData(_:)``.
         public var style: CellStyle?
 
         /// Creates a series.
+        ///
+        /// - Parameters:
+        ///   - label: Name shown in the legend.
+        ///   - points: The observations, in any order.
+        ///   - style: Color override; `nil` (the default) takes the theme's chart color for the
+        ///     series.
         public init(label: String, points: [DataPoint], style: CellStyle? = nil) {
             self.label = label
             self.points = points
@@ -98,7 +108,7 @@ public final class ScatterChart: TUIView {
         }
     }
 
-    /// Whether the first row names each series in its marker and colour.
+    /// Whether the first row names each series in its marker and color.
     public var showsLegend = false {
         didSet {
             if showsLegend != oldValue {
@@ -108,6 +118,8 @@ public final class ScatterChart: TUIView {
     }
 
     /// Creates a scatter chart.
+    ///
+    /// - Parameter series: The plotted series, drawn in order.
     public init(series: [Series] = []) {
         self.series = series
         super.init(frame: .zero)
@@ -124,6 +136,11 @@ public final class ScatterChart: TUIView {
 
     // MARK: - Drawing
 
+    /// Draws the axes with their ticks, one marker per point (a small circle on a VTG terminal)
+    /// and, when `showsLegend` is on, the legend row. The view stays blank when no series has
+    /// points or the plot would be under two rows.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         painter.fill(bounds, with: .blank)
 

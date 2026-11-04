@@ -62,6 +62,15 @@ public struct LogLineFormatter: Sendable {
     private static let timeWidth = 23
 
     /// Creates a formatter.
+    ///
+    /// - Parameters:
+    ///   - showsTime: Whether lines start with a `yyyy-MM-dd HH:mm:ss.SSS` timestamp.
+    ///   - showsIcon: Whether the level's badge follows the level name.
+    ///   - showsCategory: Whether the category appears in brackets.
+    ///   - showsOrigin: Whether the `file:line` origin appears.
+    ///   - categoryWidth: The category column's width in display columns; values below 1 become 1.
+    ///   - originWidth: The origin column's width in display columns; values below 1 become 1.
+    ///   - levelWidth: The level column's width in display columns; values below 1 become 1.
     public init(showsTime: Bool = true, showsIcon: Bool = true,
                 showsCategory: Bool = true, showsOrigin: Bool = true,
                 categoryWidth: Int = 10, originWidth: Int = 24, levelWidth: Int = 7) {
@@ -90,6 +99,9 @@ public struct LogLineFormatter: Sendable {
     }
 
     /// Everything before the message.
+    ///
+    /// - Parameter entry: The entry to describe.
+    /// - Returns: The columns that precede the message, ending in two spaces; ``headWidth`` columns wide.
     public func head(for entry: LogEntry) -> String {
         var head = ""
         if showsTime { head += formatter.string(from: entry.date) + "  " }
@@ -101,6 +113,10 @@ public struct LogLineFormatter: Sendable {
     }
 
     /// One entry as text, with continuation lines hanging under the message.
+    ///
+    /// - Parameter entry: The entry to format.
+    /// - Returns: The head and message; each further message line starts with ``indent`` so it hangs under the
+    ///   first.
     public func string(for entry: LogEntry) -> String {
         let head = head(for: entry)
 
@@ -112,6 +128,9 @@ public struct LogLineFormatter: Sendable {
     }
 
     /// A whole run of entries.
+    ///
+    /// - Parameter entries: The entries to format, in order.
+    /// - Returns: Each entry formatted, joined with newlines.
     public func string(for entries: [LogEntry]) -> String {
         entries.map { string(for: $0) }.joined(separator: "\n")
     }
@@ -122,6 +141,12 @@ public struct LogLineFormatter: Sendable {
     /// Trimmed from the **front**, because the end of a path or a line number
     /// is the part that identifies it: `…View.swift:412` still tells you
     /// where to look, and `AVeryLongNa…` does not.
+    ///
+    /// - Parameters:
+    ///   - text: The text to fit.
+    ///   - width: The exact width wanted, in display columns.
+    /// - Returns: `text` padded with spaces to `width`, or, when it is wider, an ellipsis followed by as much of its
+    ///   end as fits.
     public static func fit(_ text: String, _ width: Int) -> String {
         let occupied = DisplayWidth.of(text)
 

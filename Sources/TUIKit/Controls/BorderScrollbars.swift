@@ -24,6 +24,11 @@ public struct ScrollSpan: Equatable, Sendable {
     public var content: Int
 
     /// Creates a span.
+    ///
+    /// - Parameters:
+    ///   - offset: First visible unit (line or column).
+    ///   - viewport: Units visible at once.
+    ///   - content: Total units.
     public init(offset: Int, viewport: Int, content: Int) {
         self.offset = offset
         self.viewport = viewport
@@ -68,9 +73,13 @@ public protocol BorderScrollable: TUIView {
     var showsOwnScrollbars: Bool { get set }
 
     /// Scrolls to a first-visible line (the view clamps).
+    ///
+    /// - Parameter vertical: The line to show first.
     func setScrollOffset(vertical offset: Int)
 
     /// Scrolls to a first-visible column (the view clamps).
+    ///
+    /// - Parameter horizontal: The column to show first.
     func setScrollOffset(horizontal offset: Int)
 }
 
@@ -80,8 +89,8 @@ public protocol BorderScrollable: TUIView {
 /// Shared on purpose. `Panel` draws the border-embedded bars and a view like
 /// `CodeEditorView` draws its own interior ones, and for a while those were
 /// two implementations — which is how the interior pair ended up with no
-/// arrows and no drag handling while the embedded pair had both. The maths is
-/// the same maths; only where it is painted differs.
+/// arrows and no drag handling while the embedded pair had both. The math is
+/// the same math; only where it is painted differs.
 public struct ScrollbarRun {
     /// First cell of the run along its edge.
     public var start: Int
@@ -102,6 +111,9 @@ public struct ScrollbarRun {
     /// and the two-cell minimum thumb fills it with no travel left, which is
     /// a scrollbar that cannot scroll. The rule lives here rather than at each
     /// call site so every bar in the framework agrees about it.
+    ///
+    /// - Parameter length: Cells the run occupies.
+    /// - Returns: `true` for a run of six cells or more.
     public static func wantsArrows(forLength length: Int) -> Bool {
         length >= 6
     }
@@ -109,6 +121,10 @@ public struct ScrollbarRun {
     /// Creates a run.
     ///
     /// - Parameter hasArrows: Defaults to ``wantsArrows(forLength:)``.
+    /// - Parameters:
+    ///   - start: First cell of the run along its edge.
+    ///   - length: Cells the run occupies.
+    ///   - span: What is being scrolled.
     public init(start: Int, length: Int, span: ScrollSpan, hasArrows: Bool? = nil) {
         self.start = start
         self.length = length
@@ -148,6 +164,9 @@ public struct ScrollbarRun {
     }
 
     /// Maps a track cell back to a scroll offset (for thumb drags).
+    ///
+    /// - Parameter start: The cell along the edge where the thumb should start.
+    /// - Returns: The scroll offset that puts the thumb there, clamped to `0...span.maxOffset`.
     public func offset(forThumbStart start: Int) -> Int {
         let maxStart = max(0, trackLength - thumb.length)
         let clamped = min(max(0, start - trackStart), maxStart)
@@ -193,7 +212,7 @@ public extension ScrollbarRun {
     ///
     /// **The** scrollbar painter. Before this there were six — `Panel`,
     /// `ScrollView`, `ListView`, `TextView`, `SyntaxTextView`,
-    /// `MarkdownView`, plus `CodeEditorView` — each with its own thumb maths
+    /// `MarkdownView`, plus `CodeEditorView` — each with its own thumb math
     /// and its own idea of whether a bar wears arrows. They drifted exactly
     /// as you would expect: the border-embedded pair grew arrows, paging and
     /// drag handling, and the interior ones stayed a bare proportional block,

@@ -173,6 +173,8 @@ public final class ProgressIndicator: TUIView {
     }
 
     /// Draws the bar or spinner.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         switch style {
         case .bar:

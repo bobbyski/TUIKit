@@ -77,6 +77,8 @@ public final class Preferences {
     }
 
     /// Memory-only preferences for tests.
+    ///
+    /// - Returns: Preferences kept in memory only, which start empty and vanish with the object.
     public static func ephemeral() -> Preferences {
         Preferences(store: .ephemeral)
     }
@@ -84,11 +86,18 @@ public final class Preferences {
     // MARK: - Reading
 
     /// The string for a key.
+    ///
+    /// - Parameter key: The key to read.
+    /// - Returns: The stored string, or `nil` when the key is missing or holds another type.
     public func string(forKey key: String) -> String? {
         value(forKey: key) as? String
     }
 
     /// The integer for a key (doubles truncate).
+    ///
+    /// - Parameter key: The key to read.
+    /// - Returns: The stored integer; a stored double truncated toward zero; a stored string parsed as an integer; or
+    ///   `nil` when the key is missing or does not convert.
     public func integer(forKey key: String) -> Int? {
         switch value(forKey: key) {
         case let number as Int: return number
@@ -99,6 +108,10 @@ public final class Preferences {
     }
 
     /// The double for a key.
+    ///
+    /// - Parameter key: The key to read.
+    /// - Returns: The stored double; a stored integer converted; a stored string parsed as a number; or `nil` when
+    ///   the key is missing or does not convert.
     public func double(forKey key: String) -> Double? {
         switch value(forKey: key) {
         case let number as Double: return number
@@ -109,6 +122,10 @@ public final class Preferences {
     }
 
     /// The boolean for a key.
+    ///
+    /// - Parameter key: The key to read.
+    /// - Returns: The stored boolean; `true` for a nonzero integer; `true` or `false` for the strings "true"/"yes"/"1"
+    ///   or "false"/"no"/"0" (any case); or `nil` when the key is missing or does not convert.
     public func bool(forKey key: String) -> Bool? {
         switch value(forKey: key) {
         case let flag as Bool: return flag
@@ -132,26 +149,44 @@ public final class Preferences {
     // MARK: - Writing
 
     /// Stores a string.
+    ///
+    /// - Parameters:
+    ///   - text: The string to store.
+    ///   - key: The key to store it under, replacing any earlier value.
     public func set(_ text: String, forKey key: String) {
         write(text, forKey: key)
     }
 
     /// Stores an integer.
+    ///
+    /// - Parameters:
+    ///   - number: The integer to store.
+    ///   - key: The key to store it under, replacing any earlier value.
     public func set(_ number: Int, forKey key: String) {
         write(number, forKey: key)
     }
 
     /// Stores a double.
+    ///
+    /// - Parameters:
+    ///   - number: The double to store.
+    ///   - key: The key to store it under, replacing any earlier value.
     public func set(_ number: Double, forKey key: String) {
         write(number, forKey: key)
     }
 
     /// Stores a boolean.
+    ///
+    /// - Parameters:
+    ///   - flag: The boolean to store.
+    ///   - key: The key to store it under, replacing any earlier value.
     public func set(_ flag: Bool, forKey key: String) {
         write(flag, forKey: key)
     }
 
     /// Removes a key.
+    ///
+    /// - Parameter key: The key to remove. `onChange` fires even when the key was not set.
     public func remove(_ key: String) {
         #if canImport(Darwin)
         if let defaults {

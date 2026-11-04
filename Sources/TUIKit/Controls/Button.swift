@@ -129,6 +129,8 @@ public final class Button: TUIView {
     /// a drop shadow one cell right and one row below — and a press animates
     /// the face *onto* the shadow position, popping back on release, so the
     /// motion itself is the pressed cue (no inverse/selection recolor).
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let theme = effectiveTheme
 
@@ -283,6 +285,9 @@ public final class Button: TUIView {
     }
 
     /// Return or Space activates.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         guard key.modifiers.isEmpty else {
             return false
@@ -310,6 +315,9 @@ public final class Button: TUIView {
 
     /// Alt+mnemonic, or a key equivalent with modifiers, activates the button
     /// from anywhere in the window.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func handleHotKey(_ key: KeyInput) -> Bool {
         let equivalent = keyEquivalent.map { !$0.modifiers.isEmpty } == true && matchesKeyEquivalent(key)
         guard accelerator.matches(key) || equivalent else {
@@ -321,6 +329,9 @@ public final class Button: TUIView {
     }
 
     /// An unmodified key equivalent, once the focused view has declined it.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func handleColdKey(_ key: KeyInput) -> Bool {
         guard keyEquivalent?.modifiers.isEmpty == true, matchesKeyEquivalent(key) else {
             return super.handleColdKey(key)
@@ -344,6 +355,9 @@ public final class Button: TUIView {
     }
 
     /// Press shows feedback; release inside the button activates.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         guard mouse.button == .left || mouse.action == .release else {
             return false

@@ -16,7 +16,7 @@ import Foundation
 /// feature worse than absent.
 ///
 /// **Floating chrome, so `.menus`.** It covers other content and must not
-/// borrow that content's colour, which is what `.accessoryView` would do (see
+/// borrow that content's color, which is what `.accessoryView` would do (see
 /// `Docs/HOW_TO_WRITE_A_GOOD_TUI.md`, rule 3). It also fills its own cells
 /// before drawing: a panel you can see through is a panel that reads as
 /// corruption.
@@ -44,6 +44,10 @@ public final class TooltipPanel: TUIView {
         Size(width: DisplayWidth.of(text) + 4, height: 3)
     }
 
+    /// Draws the box: the menu-theme background, the border, and the text
+    /// with a cell of padding inside the border.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let theme = effectiveTheme
         painter.withBase(theme.base).fill(bounds, with: .blank)

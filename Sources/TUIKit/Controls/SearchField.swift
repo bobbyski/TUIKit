@@ -115,6 +115,8 @@ public final class SearchField: TUIView {
     }
 
     /// Draws the magnifier, and the clear glyph while there is text.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let theme = effectiveTheme
         let width = bounds.size.width
@@ -132,6 +134,9 @@ public final class SearchField: TUIView {
 
     /// Esc clears a non-empty query (bubbled up from the field, which does
     /// not use it).
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         guard key.modifiers.isEmpty, key.key == .escape, !text.isEmpty else {
             return false
@@ -142,6 +147,9 @@ public final class SearchField: TUIView {
     }
 
     /// A click on `✕` clears.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         guard mouse.action == .press, mouse.button == .left,
               !text.isEmpty, mouse.position.x == bounds.size.width - 1 else {

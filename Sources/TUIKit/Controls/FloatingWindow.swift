@@ -55,20 +55,24 @@ open class FloatingWindow: Window {
         documentContainer
     }
 
-    /// Embeds a view's scrollbars into the window border (the Borland trick):
-    /// the vertical bar rides the right border, the horizontal bar rides the
-    /// bottom border under the client's own span, and the view stops spending
-    /// interior cells on its own indicators. Pass `nil` to restore plain chrome.
-    ///
-    /// - Parameters:
-    ///   - client: The scrollable view (a `content` descendant), or `nil`.
-    ///   - vertical: Run of the right-border bar (default: the full edge).
-    ///   - horizontal: Run of the bottom bar (default: under the client).
     // Remembered so a trailing slide-out can hand the bars back and forth:
     // when the panel opens, the border bar is on the wrong side of it.
     private var borderScrollClient: (any BorderScrollable)?
     private var borderScrollExtents: (BorderScrollbarExtent, BorderScrollbarExtent) = (.fullEdge, .underClient)
 
+    /// Embeds a view's scrollbars into the window border, the Borland trick:
+    /// the vertical bar rides the right border, the horizontal bar rides the bottom
+    /// border under the client's own span, and the view stops spending interior
+    /// cells on its own indicators. Pass `nil` to restore plain chrome.
+    ///
+    /// The request is remembered: while a trailing or bottom slide-out is
+    /// open the view keeps its own bars, and the border takes them back when
+    /// the slide-out closes (see ``updateScrollbarOwnership()``).
+    ///
+    /// - Parameters:
+    ///   - client: The scrollable view (a descendant of `content`), or `nil`.
+    ///   - vertical: Run of the right-border bar; the full edge by default.
+    ///   - horizontal: Run of the bottom-border bar; under the client by default.
     public func embedScrollbars(
         for client: BorderScrollable?,
         vertical: BorderScrollbarExtent = .fullEdge,
@@ -272,6 +276,11 @@ open class FloatingWindow: Window {
     /// set outright, which is why `applySlideOutContent` clears the anchors.
     private let documentContainer = TUIView()
 
+    /// Fits the document to what pinned slide-outs leave of the window: the rect is converted to
+    /// panel-content coordinates and, when it differs from the document's frame, the document's
+    /// anchors are cleared and the frame set outright.
+    ///
+    /// - Parameter rect: The content area, in window coordinates.
     open override func applySlideOutContent(_ rect: Rect) {
         // Window coordinates in, panel-content coordinates out.
         let region = slideOutRegion
@@ -382,6 +391,9 @@ open class FloatingWindow: Window {
     }
 
     /// Esc asks to close (before focused views see the key).
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     open override func handleHotKey(_ key: KeyInput) -> Bool {
         if key.key == .escape, key.modifiers.isEmpty {
             onCloseRequest()
@@ -396,6 +408,9 @@ open class FloatingWindow: Window {
     /// Only presses the chrome declined arrive here (the close box is the
     /// panel's), and the window captures the gesture, so drags track even
     /// when the pointer briefly outruns the frame.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     open override func mouseEvent(_ mouse: MouseInput) -> Bool {
         switch mouse.action {
         case .press where mouse.button == .left:

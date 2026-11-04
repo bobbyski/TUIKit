@@ -5,7 +5,7 @@
 /// Drawing a surface the terminal can be seen through.
 ///
 /// A cell is opaque or it is the terminal's default — there is no cell that
-/// is three-quarters of a colour. So a translucent surface is drawn by the
+/// is three-quarters of a color. So a translucent surface is drawn by the
 /// vector layer UNDER the text and the cells above it are cleared to the
 /// default, which is the same trick the desktop backdrop and the vector
 /// titlebar already use.

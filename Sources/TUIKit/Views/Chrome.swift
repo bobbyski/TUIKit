@@ -36,6 +36,12 @@ public struct ChromeColor: Hashable, Sendable {
     public var alpha: UInt8
 
     /// Creates a color from channels.
+    ///
+    /// - Parameters:
+    ///   - red: Red channel, 0–255.
+    ///   - green: Green channel, 0–255.
+    ///   - blue: Blue channel, 0–255.
+    ///   - alpha: Alpha channel, 0 (transparent) to 255 (opaque); defaults to 255.
     public init(red: UInt8, green: UInt8, blue: UInt8, alpha: UInt8 = 255) {
         self.red = red
         self.green = green
@@ -44,6 +50,10 @@ public struct ChromeColor: Hashable, Sendable {
     }
 
     /// Creates a color from `#RRGGBB` or `#RRGGBBAA`.
+    ///
+    /// Returns `nil` for any other spelling, including a missing `#`, three-digit shorthand and non-hex digits.
+    ///
+    /// - Parameter hex: A `#` followed by six or eight hexadecimal digits, in either case.
     public init?(hex: String) {
         guard hex.hasPrefix("#") else {
             return nil
@@ -93,6 +103,7 @@ public struct ChromeColor: Hashable, Sendable {
     ///   - from: Color at `fraction` 0.
     ///   - to: Color at `fraction` 1.
     ///   - fraction: Blend position, clamped to 0…1.
+    /// - Returns: Each channel, alpha included, blended linearly and rounded to the nearest whole value.
     public static func lerp(_ from: ChromeColor, _ to: ChromeColor, _ fraction: Double) -> ChromeColor {
         let t = min(1, max(0, fraction))
 
@@ -112,6 +123,8 @@ public struct ChromeColor: Hashable, Sendable {
     ///
     /// `.standard` and palette entries return `nil` — chrome needs real
     /// channel values.
+    ///
+    /// - Parameter cellColor: The cell color to convert.
     public init?(_ cellColor: TerminalColor) {
         guard let components = cellColor.rgbComponents else {
             return nil
@@ -123,6 +136,9 @@ public struct ChromeColor: Hashable, Sendable {
 
 extension ChromeColor: Codable {
     /// Decodes from the `#RRGGBB(AA)` theme-file spelling.
+    ///
+    /// - Parameter decoder: The decoder to read a `#RRGGBB` or `#RRGGBBAA` string from.
+    /// - Throws: `DecodingError` when the value is not a string or not a color in that spelling.
     public init(from decoder: Decoder) throws {
         let container = try decoder.singleValueContainer()
         let string = try container.decode(String.self)
@@ -138,6 +154,9 @@ extension ChromeColor: Codable {
     }
 
     /// Encodes as the `#RRGGBB(AA)` theme-file spelling.
+    ///
+    /// - Parameter encoder: The encoder to write the hex string to.
+    /// - Throws: Any error the encoder raises.
     public func encode(to encoder: Encoder) throws {
         var container = encoder.singleValueContainer()
         try container.encode(hexString)
@@ -159,6 +178,10 @@ public struct ChromePoint: Hashable, Sendable {
     public var y: Double
 
     /// Creates a point.
+    ///
+    /// - Parameters:
+    ///   - x: Horizontal position in cell widths.
+    ///   - y: Vertical position in cell heights.
     public init(x: Double, y: Double) {
         self.x = x
         self.y = y
@@ -177,6 +200,12 @@ public struct ChromeRect: Hashable, Sendable {
     public var height: Double
 
     /// Creates a rectangle.
+    ///
+    /// - Parameters:
+    ///   - x: Left edge in cell widths.
+    ///   - y: Top edge in cell heights.
+    ///   - width: Width in cell widths.
+    ///   - height: Height in cell heights.
     public init(x: Double, y: Double, width: Double, height: Double) {
         self.x = x
         self.y = y
@@ -185,6 +214,8 @@ public struct ChromeRect: Hashable, Sendable {
     }
 
     /// The whole-cell rectangle, converted.
+    ///
+    /// - Parameter rect: A rectangle in whole cells.
     public init(_ rect: Rect) {
         self.init(
             x: Double(rect.origin.x),
@@ -203,6 +234,9 @@ public struct ChromeRect: Hashable, Sendable {
     public var isEmpty: Bool { width <= 0 || height <= 0 }
 
     /// The shared region with another rectangle (empty when disjoint).
+    ///
+    /// - Parameter other: The rectangle to intersect with.
+    /// - Returns: The overlapping region; when the two do not overlap, its width or height is 0.
     public func intersection(_ other: ChromeRect) -> ChromeRect {
         let minX = Swift.max(x, other.x)
         let minY = Swift.max(y, other.y)
@@ -218,6 +252,9 @@ public struct ChromeRect: Hashable, Sendable {
     }
 
     /// Whether any area is shared with another rectangle.
+    ///
+    /// - Parameter other: The rectangle to test.
+    /// - Returns: `true` when the overlap has positive width and height; rectangles that only touch do not intersect.
     public func intersects(_ other: ChromeRect) -> Bool {
         !intersection(other).isEmpty
     }
@@ -234,6 +271,8 @@ public struct ChromeCorners: OptionSet, Hashable, Sendable {
     public let rawValue: Int
 
     /// Creates corners from a raw bitset.
+    ///
+    /// - Parameter rawValue: The bitset of corners.
     public init(rawValue: Int) {
         self.rawValue = rawValue
     }
@@ -371,11 +410,18 @@ public struct ChromeCommand: Hashable, Sendable {
 
     /// Raster formats VTG accepts.
     public enum ImageFormat: String, Hashable, Sendable {
+        /// PNG.
         case png
+        /// JPEG.
         case jpeg
     }
 
     /// Creates a command.
+    ///
+    /// - Parameters:
+    ///   - id: The command's retained id; the same id across frames updates the shape in place.
+    ///   - layer: The plane to draw on; defaults to under the text.
+    ///   - shape: What to draw.
     public init(id: String, layer: ChromeLayer = .underText, shape: Shape) {
         self.id = id
         self.layer = layer
@@ -495,6 +541,9 @@ public struct ChromeSurface {
     /// not draw them — its shapes would spill past the region cells are
     /// clipped to. Charts check this and fall back to their cell rendering,
     /// which clips perfectly, whenever it is false.
+    ///
+    /// - Parameter rect: A rectangle in the drawing view's local cells.
+    /// - Returns: `true` when every cell of `rect` lies inside the current clip.
     public func covers(_ rect: Rect) -> Bool {
         let translated = Rect(origin: origin + rect.origin, size: rect.size)
         return clip.intersection(translated) == translated
@@ -627,17 +676,6 @@ public struct ChromeSurface {
         }
     }
 
-    /// Draws a rectangle, optionally rounded, filled, and stroked.
-    ///
-    /// - Parameters:
-    ///   - key: Id unique within the drawing view.
-    ///   - rect: TUIView-local rectangle in fractional cells.
-    ///   - fill: Fill color, or `nil` for outline only.
-    ///   - stroke: Outline color, or `nil` for fill only.
-    ///   - lineWidth: Outline width in cell heights.
-    ///   - radius: Corner radius in cell heights.
-    ///   - corners: Which corners round.
-    ///   - layer: Drawing plane.
     /// Places a raster image in a rectangle.
     ///
     /// - Parameters:
@@ -695,7 +733,7 @@ public struct ChromeSurface {
     /// Prefer this to ``image(_:_:data:format:layer:)`` for anything that
     /// moves — page content, a scrolling list's thumbnails. The asset's id
     /// says when the pixels changed, so a frame where only the rect moved is
-    /// recognised as such without the bytes being looked at, and a terminal
+    /// recognized as such without the bytes being looked at, and a terminal
     /// with sprite support moves it rather than receiving it again.
     ///
     /// - Parameters:
@@ -712,6 +750,17 @@ public struct ChromeSurface {
         append(key, layer: layer, shape: .sprite(rect, asset: asset))
     }
 
+    /// Draws a rectangle, optionally rounded, filled, and stroked.
+    ///
+    /// - Parameters:
+    ///   - key: Id unique within the drawing view.
+    ///   - rect: TUIView-local rectangle in fractional cells.
+    ///   - fill: Fill color, or `nil` for outline only.
+    ///   - stroke: Outline color, or `nil` for fill only.
+    ///   - lineWidth: Outline width in cell heights.
+    ///   - radius: Corner radius in cell heights.
+    ///   - corners: Which corners round.
+    ///   - layer: Drawing plane.
     public func rect(
         _ key: String,
         _ rect: ChromeRect,

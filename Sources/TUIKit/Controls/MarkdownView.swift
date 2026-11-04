@@ -117,6 +117,10 @@ public final class MarkdownView: TUIView {
 
     /// How many rows the rendering takes at a width — the height that shows
     /// all of it, for a view sized to its content rather than scrolled.
+    ///
+    /// - Parameter width: The view width in columns; one column is kept back, as the view keeps it
+    ///   when drawing.
+    /// - Returns: The number of rows the wrapped rendering takes.
     public func renderedLineCount(width: Int) -> Int {
         let rendered = Markdown(markdown)
             .render(in: RenderContext(width: max(1, width - 1), colorMode: .standard, markup: true))
@@ -124,6 +128,8 @@ public final class MarkdownView: TUIView {
     }
 
     /// Draws the visible wrapped slice and the overflow indicator.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let height = bounds.size.height
         let width = bounds.size.width
@@ -166,6 +172,9 @@ public final class MarkdownView: TUIView {
     }
 
     /// Scroll keys; consumed even at the edges.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         guard key.modifiers.isEmpty else {
             return false
@@ -204,6 +213,9 @@ public final class MarkdownView: TUIView {
     }
 
     /// The wheel scrolls without focus.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         switch mouse.action {
         case .scrollUp:

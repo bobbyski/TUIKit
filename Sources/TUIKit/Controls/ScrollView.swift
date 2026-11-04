@@ -173,6 +173,8 @@ public final class ScrollView: TUIView {
     }
 
     /// Draws the indicator bars in the reserved column and row.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         if let bar = verticalBar {
             drawBar(painter, bar, vertical: true, at: bounds.size.width - 1)
@@ -184,6 +186,9 @@ public final class ScrollView: TUIView {
     }
 
     /// Scroll keys: arrows, PageUp/PageDown, Home/End.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         guard key.modifiers.isEmpty else {
             return false
@@ -222,6 +227,9 @@ public final class ScrollView: TUIView {
     }
 
     /// The wheel scrolls vertically; presses and drags operate the bars.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         switch mouse.action {
         case .scrollUp:
@@ -348,6 +356,17 @@ public final class ScrollView: TUIView {
     // Solid indicator cells from the theme's scrollbar slot: track from its
     // background, thumb from its foreground (accent while focused). A
     // colorless slot falls back to video-attribute blocks.
+    /// The track and thumb styles for a scroll indicator under a theme.
+    ///
+    /// Solid cells from the theme's scrollbar slot: the track takes its
+    /// background, the thumb its foreground (the accent while focused). A
+    /// colorless slot falls back to inverse border blocks, the thumb bold
+    /// while focused.
+    ///
+    /// - Parameters:
+    ///   - theme: The theme to read the scrollbar slot from.
+    ///   - focused: Whether the scrolling view has keyboard focus.
+    /// - Returns: The track style and the thumb style.
     public static func indicatorStyles(for theme: ResolvedTheme, focused: Bool) -> (track: CellStyle, thumb: CellStyle) {
         let slot = theme.scrollbar
 
@@ -378,25 +397,25 @@ public final class ScrollView: TUIView {
     /// 4.5:1 asked of body text. Below it the bar looks empty: the eye has
     /// nothing but a flat block a shade off its surroundings, which is why
     /// the ARROWS stayed legible in themes whose thumb had vanished. A glyph
-    /// has a shape to find; a block of near-track colour has nothing.
+    /// has a shape to find; a block of near-track color has nothing.
     public static let minimumThumbContrast = 3.0
 
-    /// Pushes a thumb colour away from its track until it can be seen,
+    /// Pushes a thumb color away from its track until it can be seen,
     /// keeping its hue.
     ///
-    /// A theme picks scrollbar colours to look right against the window, and
+    /// A theme picks scrollbar colors to look right against the window, and
     /// several pick two neighbouring shades of the same gray. Rather than ask
     /// every palette — present and future — to get this right, the bar
-    /// enforces its own floor: a thumb the same colour as its track is not a
+    /// enforces its own floor: a thumb the same color as its track is not a
     /// design choice, it is a scrollbar that reports position only to someone
     /// who already knows it.
     ///
     /// - Parameters:
-    ///   - thumb: The colour the theme asked for.
+    ///   - thumb: The color the theme asked for.
     ///   - track: What it sits on.
-    /// - Returns: The theme's colour when it is legible, or the nearest
-    ///   darker/lighter version of it that is. Non-RGB colours are returned
-    ///   untouched — a named colour's brightness is the terminal's business.
+    /// - Returns: The theme's color when it is legible, or the nearest
+    ///   darker/lighter version of it that is. Non-RGB colors are returned
+    ///   untouched — a named color's brightness is the terminal's business.
     public static func contrasting(_ thumb: TerminalColor, against track: TerminalColor) -> TerminalColor {
         guard case .rgb(let red, let green, let blue) = thumb,
               case .rgb(let trackRed, let trackGreen, let trackBlue) = track else {

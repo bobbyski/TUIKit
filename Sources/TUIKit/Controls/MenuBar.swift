@@ -28,6 +28,7 @@ public final class MenuItem {
 
     /// A check mark beside the title (ActiveUI's `AUIMenuItem.state`).
     public enum State: Sendable {
+        /// Unchecked (`off`), checked (`on`, a check mark) or partly checked (`mixed`, a dash).
         case off, on, mixed
     }
 
@@ -55,6 +56,8 @@ public final class MenuItem {
     }
 
     /// Creates a separator line.
+    ///
+    /// - Returns: A separator item; it has no title and does nothing.
     public static func separator() -> MenuItem {
         MenuItem(separator: true)
     }
@@ -94,23 +97,6 @@ public final class Menu {
         return item
     }
 
-    /// Appends an item that opens a nested menu.
-    ///
-    /// The child is returned so it can be filled in place:
-    ///
-    /// ```swift
-    /// let themes = view.addSubmenu("&Theme")
-    /// for (name, theme) in Theme.builtIn {
-    ///     themes.addItem(name) { apply(theme) }
-    /// }
-    /// ```
-    ///
-    /// Submenus exist for exactly this: a list that would otherwise bury the
-    /// commands around it. A dozen theme names in a View menu means every
-    /// other item in that menu is below a fold.
-    ///
-    /// - Parameter title: Item text; a `▸` is drawn after it.
-    /// - Returns: The new child menu, empty.
     /// Appends an item built elsewhere — one carrying a submenu, a disabled
     /// state, or anything else the title-and-action form cannot say.
     ///
@@ -122,6 +108,22 @@ public final class Menu {
         items.append(item)
     }
 
+    /// Appends an item that opens a nested menu, and returns the child so it
+    /// can be filled in place:
+    ///
+    /// ```swift
+    /// let themes = menu.addSubmenu("&Theme")
+    /// for (name, theme) in Theme.builtIn {
+    ///     themes.addItem(name) { apply(theme) }
+    /// }
+    /// ```
+    ///
+    /// Submenus exist for exactly this: a list that would otherwise bury
+    /// the commands around it. A dozen theme names in a View menu means
+    /// every other item in that menu is below a fold.
+    ///
+    /// - Parameter title: The item's text; a `▸` is drawn after it.
+    /// - Returns: The new child menu, still empty.
     @discardableResult
     public func addSubmenu(_ title: String) -> Menu {
         let child = Menu(title)
@@ -228,6 +230,8 @@ public final class MenuBar: TUIView {
 
     /// Draws the bar in the theme's `header` (chrome) slot, then the titles;
     /// the highlighted one lights up while focused or open.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let theme = effectiveTheme
 
@@ -268,6 +272,9 @@ public final class MenuBar: TUIView {
     ///
     /// The first navigation key on a freshly focused bar only enters menu
     /// mode (lighting up the current title); the next one moves.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         guard key.modifiers.isEmpty, !menus.isEmpty else {
             return false
@@ -327,6 +334,9 @@ public final class MenuBar: TUIView {
 
     /// Item key equivalents — and menu-title mnemonics (Alt+letter) — fire from
     /// anywhere in the window.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func handleHotKey(_ key: KeyInput) -> Bool {
         // Alt+letter opens the matching menu (Alt+F → File).
         for (index, menu) in menus.enumerated() where Accelerator(menu.title).matches(key) {
@@ -350,6 +360,9 @@ public final class MenuBar: TUIView {
     }
 
     /// Clicking a title toggles its menu.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         guard mouse.action == .press, mouse.button == .left else {
             return false

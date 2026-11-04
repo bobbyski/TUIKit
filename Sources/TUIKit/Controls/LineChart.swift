@@ -34,16 +34,22 @@ public final class LineChart: TUIView {
         /// The samples, spaced evenly across ``LineChart/xDomain``.
         public var values: [Double]
 
-        /// Colour override; `nil` takes the next default (accent, warning
+        /// Color override; `nil` takes the next default (accent, warning
         /// accent, error accent, foreground — cycling).
         public var style: CellStyle?
 
         /// Whether the region under the line fills — the area-chart reading
-        /// (`AUIAreaMark`'s shape). Solid blocks in the series colour on
+        /// (`AUIAreaMark`'s shape). Solid blocks in the series color on
         /// cells; a translucent polygon under the trace on a VTG terminal.
         public var fillsArea = false
 
         /// Creates a series.
+        ///
+        /// - Parameters:
+        ///   - label: Name shown in the legend.
+        ///   - values: The samples, oldest first, spaced evenly across the x domain.
+        ///   - style: Color override; `nil` (the default) takes the next default color.
+        ///   - fillsArea: Whether the region under the line fills. Defaults to `false`.
         public init(label: String, values: [Double], style: CellStyle? = nil, fillsArea: Bool = false) {
             self.label = label
             self.values = values
@@ -107,7 +113,7 @@ public final class LineChart: TUIView {
         }
     }
 
-    /// Whether the first row names each series in its colour.
+    /// Whether the first row names each series in its color.
     public var showsLegend = false {
         didSet {
             if showsLegend != oldValue {
@@ -177,6 +183,8 @@ public final class LineChart: TUIView {
     // MARK: - Drawing
 
     /// Draws the legend, the y gutter and axis, the plot, and the x axis.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         painter.fill(bounds, with: .blank)
 

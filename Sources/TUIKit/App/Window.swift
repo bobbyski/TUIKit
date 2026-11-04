@@ -109,7 +109,7 @@ open class Window: TUIView {
     ///
     /// Storage only — the API and the geometry live in `SlideOut.swift`,
     /// because a stored property has to sit in the class body and none of the
-    /// behaviour does.
+    /// behavior does.
     var slideOuts: [SlideOut] = []
 
     /// The bar pinned across the top of the window. See ``Window/setToolbar(_:)``.
@@ -167,6 +167,8 @@ open class Window: TUIView {
     ///
     /// Subclasses that override `draw(_:)` and want the fill should call
     /// `super.draw(painter)` first.
+    ///
+    /// - Parameter painter: Clipped, translated surface for the window.
     open override func draw(_ painter: Painter) {
         painter.fill(bounds, with: .blank)
     }
@@ -516,7 +518,7 @@ open class Window: TUIView {
     /// The nearest view at a window-local point that has help text.
     ///
     /// Walks up from the hit view, so a container can label a row of
-    /// unlabelled children in one place.
+    /// unlabeled children in one place.
     ///
     /// - Parameter position: A window-local point.
     /// - Returns: The view whose `toolTip` applies there, or nil.

@@ -39,10 +39,16 @@ public final class PieChart: TUIView {
         /// The slice's magnitude (negatives fold to absolute).
         public var value: Double
 
-        /// Colour override; `nil` takes the theme's ``ResolvedTheme/chartData(_:)``.
+        /// Color override; `nil` takes the theme's ``ResolvedTheme/chartData(_:)``.
         public var style: CellStyle?
 
         /// Creates a slice.
+        ///
+        /// - Parameters:
+        ///   - label: Name shown in the legend.
+        ///   - value: The slice's magnitude; a negative value counts as its absolute value.
+        ///   - style: Color override; `nil` (the default) takes the theme's chart color for the
+        ///     slice.
         public init(label: String, value: Double, style: CellStyle? = nil) {
             self.label = label
             self.value = value
@@ -87,6 +93,8 @@ public final class PieChart: TUIView {
     }
 
     /// Creates a pie chart.
+    ///
+    /// - Parameter slices: The slices, drawn clockwise from 12 o'clock.
     public init(slices: [Slice] = []) {
         self.slices = slices
         super.init(frame: .zero)
@@ -99,6 +107,11 @@ public final class PieChart: TUIView {
 
     // MARK: - Drawing
 
+    /// Draws the disc (a donut when `innerRadiusFraction` is above 0) clockwise from 12 o'clock
+    /// and, when `showsLegend` is on, the legend beside it. On a VTG terminal the slices are vector
+    /// sectors. The view stays blank when the slices total zero or it is under three rows.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         painter.fill(bounds, with: .blank)
 

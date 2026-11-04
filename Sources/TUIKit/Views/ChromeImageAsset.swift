@@ -20,7 +20,7 @@ public struct ChromeImageAsset: Hashable, Sendable {
     ///
     /// A hash of the bytes is the obvious choice. A path plus a modification
     /// date is fine too. A counter that increments per draw is not — that is
-    /// a new asset every frame, which is the behaviour this replaces.
+    /// a new asset every frame, which is the behavior this replaces.
     public let id: String
 
     /// The image's own pixel size, so a driver can scale without decoding.

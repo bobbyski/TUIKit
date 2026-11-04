@@ -108,6 +108,8 @@ public final class ImageView: TUIView {
     }
 
     /// The pixels on a VectorTerminal, the card everywhere else.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let theme = effectiveTheme
 
@@ -341,6 +343,9 @@ public final class ImageViewer: FloatingWindow {
     }
 
     /// `+`/`-` zoom, arrows pan, Esc closes.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         guard key.modifiers.isEmpty else {
             return super.keyDown(key)

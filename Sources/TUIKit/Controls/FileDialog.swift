@@ -133,6 +133,14 @@ public final class FileDialog: Dialog {
         public var volume: Character
 
         /// Creates an icon set.
+        ///
+        /// - Parameters:
+        ///   - parent: Glyph for the `..` parent row.
+        ///   - folder: Glyph for a directory.
+        ///   - file: Glyph for a file.
+        ///   - home: Glyph for the Home shortcut.
+        ///   - root: Glyph for the file-system root shortcut.
+        ///   - volume: Glyph for a volume shortcut.
         public init(
             parent: Character,
             folder: Character,

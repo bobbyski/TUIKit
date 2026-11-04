@@ -109,11 +109,11 @@ public final class PopUpButton: TUIView {
         }
     }
 
-    /// Overrides the resting colours, for a popup living in someone else's
+    /// Overrides the resting colors, for a popup living in someone else's
     /// chrome.
     ///
     /// A popup on a toolbar is part of the bar, not part of the document
-    /// under it — without this it wears the window's colours and reads as a
+    /// under it — without this it wears the window's colors and reads as a
     /// control that fell onto the strip from somewhere else. Focus and the
     /// open state still use the theme's selection style, because "this is
     /// where the keyboard is" has to look the same everywhere.
@@ -125,6 +125,8 @@ public final class PopUpButton: TUIView {
 
     /// Draws the selected value and `▾`, accent-tinted (or bracketed) at rest
     /// and in the selection style while focused or open.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let theme = effectiveTheme
         var cellStyle: CellStyle
@@ -148,6 +150,9 @@ public final class PopUpButton: TUIView {
     }
 
     /// Space/Return/Down opens the popup.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         guard key.modifiers.isEmpty else {
             return false
@@ -164,6 +169,9 @@ public final class PopUpButton: TUIView {
     }
 
     /// Click toggles the popup.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         guard mouse.action == .press, mouse.button == .left else {
             return false

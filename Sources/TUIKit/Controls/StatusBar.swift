@@ -180,6 +180,8 @@ public final class StatusBar: TUIView {
     /// Paints the bar in the theme's `header` (chrome) slot behind the
     /// segments, so it reads as one strip like the menu bar. Segment controls
     /// that should blend in carry the header style too (see the demo).
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let header = effectiveTheme.header
         painter.fill(bounds, with: TerminalCell(character: " ", style: header))

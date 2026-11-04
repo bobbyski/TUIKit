@@ -10,7 +10,7 @@ import WinSDK
 /// A clickable link: underlined text that opens a URL — or hands it to you.
 ///
 /// ```text
-///   Release notes     ← `.text`: underlined, accent-coloured
+///   Release notes     ← `.text`: underlined, accent-colored
 ///   (?)               ← `.helpButton`: the round help button
 /// ```
 ///
@@ -116,6 +116,8 @@ public final class Link: TUIView {
     }
 
     /// Draws the underlined title, or the help button.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let theme = effectiveTheme
 
@@ -140,6 +142,9 @@ public final class Link: TUIView {
     }
 
     /// Enter or Space opens.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         guard key.modifiers.isEmpty else {
             return false
@@ -156,6 +161,9 @@ public final class Link: TUIView {
     }
 
     /// A click opens.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         guard mouse.action == .press, mouse.button == .left else {
             return false

@@ -60,6 +60,7 @@ public enum DisplayWidth {
     /// Columns a string occupies.
     ///
     /// - Parameter text: The text.
+    /// - Returns: The sum of the columns each character occupies (wide characters count 2).
     public static func of(_ text: some StringProtocol) -> Int {
         text.reduce(0) { $0 + of($1) }
     }

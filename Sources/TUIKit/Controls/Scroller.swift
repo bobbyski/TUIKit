@@ -72,6 +72,8 @@ public final class Scroller: TUIView {
     }
 
     /// Draws the track, thumb and arrows in the theme's scrollbar slot.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let theme = effectiveTheme
         let resolved = ScrollView.indicatorStyles(for: theme, focused: isFirstResponder)
@@ -83,6 +85,9 @@ public final class Scroller: TUIView {
     }
 
     /// Press on the track or arrows, drag the thumb, or turn the wheel.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         let cell = axis == .vertical ? mouse.position.y : mouse.position.x
 

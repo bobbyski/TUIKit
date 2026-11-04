@@ -178,9 +178,9 @@ final class NamedSwatchGrid: TUIView {
     private let colors = TerminalColor.NamedColor.allCases
     private let columns = 2
 
-    /// **Wide enough for the name, because the name is what a named colour
+    /// **Wide enough for the name, because the name is what a named color
     /// is.** The grid used to be eight columns of bare `██` swatches: sixteen
-    /// blocks of colour with nothing to tell you which was `brightCyan` and
+    /// blocks of color with nothing to tell you which was `brightCyan` and
     /// which was `cyan` — a palette wearing the Named tab's label. Two columns
     /// of eight fit the longest name (`brightMagenta`) in the width the picker
     /// already had.

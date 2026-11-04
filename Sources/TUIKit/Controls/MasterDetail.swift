@@ -14,6 +14,11 @@ public struct SidebarItem: Sendable {
     public var subtitle: String?
 
     /// Creates a row.
+    ///
+    /// - Parameters:
+    ///   - icon: A glyph before the title, or `nil` (the default) for none.
+    ///   - title: The row's title.
+    ///   - subtitle: Dimmed text under the title, or `nil` (the default) for none.
     public init(icon: Character? = nil, title: String, subtitle: String? = nil) {
         self.icon = icon
         self.title = title
@@ -105,6 +110,8 @@ public final class SidebarList: TUIView {
     }
 
     /// Draws the rows.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let theme = effectiveTheme
         painter.fill(bounds, with: .blank)
@@ -134,6 +141,9 @@ public final class SidebarList: TUIView {
     }
 
     /// Arrows move, Enter activates.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         guard key.modifiers.isEmpty, !items.isEmpty else {
             return false
@@ -168,6 +178,9 @@ public final class SidebarList: TUIView {
     }
 
     /// A click selects; a double-click activates.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         guard mouse.button == .left else {
             return false

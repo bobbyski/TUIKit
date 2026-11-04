@@ -48,6 +48,15 @@ public final class Wizard: TUIView {
         public var next: () -> String?
 
         /// Creates a step.
+        ///
+        /// - Parameters:
+        ///   - id: Stable name, used by `next` for branching.
+        ///   - title: Header title.
+        ///   - view: The step's view.
+        ///   - validate: Returns a message that blocks Next, or `nil` when the step is complete.
+        ///     Defaults to always `nil`.
+        ///   - next: Names the step that follows, or returns `nil` for the next in order. Defaults
+        ///     to always `nil`.
         public init(
             id: String,
             title: String,

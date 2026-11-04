@@ -12,7 +12,7 @@ import Foundation
 public struct TimelineRow: Sendable {
     /// What a segment of time *was*, mapped to theme slots so a failed
     /// request reads red and a waiting one reads dim without the caller
-    /// naming colours.
+    /// naming colors.
     public enum SegmentKind: Hashable, Sendable {
         /// Work happening — accent. (`━` / `=`)
         case active
@@ -38,14 +38,20 @@ public struct TimelineRow: Sendable {
         /// What the span was.
         public var kind: SegmentKind
 
-        /// Colour override. `nil` (the default) maps ``kind`` onto a theme
-        /// slot; set it when the app owns the colour story — a waterfall
-        /// colouring by MIME type, a build chart matching CI's palette. The
+        /// Color override. `nil` (the default) maps ``kind`` onto a theme
+        /// slot; set it when the app owns the color story — a waterfall
+        /// coloring by MIME type, a build chart matching CI's palette. The
         /// same override convention as ``Sparkline/style`` and
         /// ``LineChart/Series/style``.
         public var style: CellStyle?
 
         /// Creates a segment.
+        ///
+        /// - Parameters:
+        ///   - start: Where the span begins, in domain units.
+        ///   - duration: How long it lasts, in domain units.
+        ///   - kind: What the span was. Defaults to `.active`.
+        ///   - style: Color override; `nil` (the default) maps `kind` onto a theme slot.
         public init(start: Double, duration: Double, kind: SegmentKind = .active, style: CellStyle? = nil) {
             self.start = start
             self.duration = duration
@@ -61,6 +67,10 @@ public struct TimelineRow: Sendable {
     public var segments: [Segment]
 
     /// Creates a row.
+    ///
+    /// - Parameters:
+    ///   - label: Name shown in the left gutter.
+    ///   - segments: The row's spans, in any order.
     public init(label: String, segments: [Segment]) {
         self.label = label
         self.segments = segments
@@ -211,6 +221,8 @@ public final class TimelineChart: TUIView {
     // MARK: - Drawing
 
     /// Draws the axis, the visible rows' labels, and their bars.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         painter.fill(bounds, with: .blank)
 
@@ -520,6 +532,9 @@ public final class TimelineChart: TUIView {
     // MARK: - Interaction
 
     /// ↑/↓ move the selection (and scroll it into view); Home/End jump.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         guard key.modifiers.isEmpty, !rows.isEmpty else {
             return false
@@ -548,6 +563,9 @@ public final class TimelineChart: TUIView {
     }
 
     /// Click selects the row under the pointer; the wheel scrolls.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         switch mouse.action {
         case .press where mouse.button == .left:

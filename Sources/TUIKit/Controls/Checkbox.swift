@@ -95,6 +95,8 @@ public final class Checkbox: TUIView {
     /// Draws the box and label. The focus cue recolors the box to the accent
     /// (bold as a fallback for colorless themes) rather than inverting it, so
     /// the window background always shows through the box — no dark block.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         var boxStyle = CellStyle()
 
@@ -116,6 +118,9 @@ public final class Checkbox: TUIView {
     }
 
     /// Space or Return toggles.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         guard key.modifiers.isEmpty else {
             return false
@@ -132,6 +137,9 @@ public final class Checkbox: TUIView {
     }
 
     /// Click toggles.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         guard mouse.action == .press, mouse.button == .left else {
             return false

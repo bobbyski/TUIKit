@@ -48,7 +48,7 @@ public struct ANSIInputDecoder: Sendable {
 
     /// The longest control-string payload the decoder will swallow.
     ///
-    /// Real replies (VTG frame acks, OSC colour answers) are tens of bytes.
+    /// Real replies (VTG frame acks, OSC color answers) are tens of bytes.
     /// This cap is the keyboard's lifeline: a control string whose
     /// terminator is lost — a dropped byte, a terminal dying mid-reply —
     /// would otherwise swallow every subsequent keystroke FOREVER, which

@@ -35,6 +35,10 @@ public final class CollectionView: TUIView {
         public var items: [String]
 
         /// Creates a section.
+        ///
+        /// - Parameters:
+        ///   - title: Header text; empty (the default) draws no header row.
+        ///   - items: The items, as strings the builder turns into views.
         public init(title: String = "", items: [String]) {
             self.title = title
             self.items = items
@@ -50,6 +54,10 @@ public final class CollectionView: TUIView {
         public var item: Int
 
         /// Creates an index path.
+        ///
+        /// - Parameters:
+        ///   - section: The section.
+        ///   - item: The item within it.
         public init(section: Int, item: Int) {
             self.section = section
             self.item = item
@@ -211,6 +219,9 @@ public final class CollectionView: TUIView {
     }
 
     /// Arrows move the selection; Enter activates.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         guard key.modifiers.isEmpty, let selection else {
             return false
@@ -243,6 +254,9 @@ public final class CollectionView: TUIView {
     }
 
     /// A click selects; a double-click activates.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         guard mouse.button == .left, let hit = cells.first(where: { $0.value.frame.contains(mouse.position) })?.key else {
             return false

@@ -45,6 +45,8 @@ public final class Desktop: TUIView {
     /// desktop backdrop, draws a full-screen vertical gradient and clears
     /// the cells over it so it shows through (Phase 10). The gradient
     /// replaces `fillCharacter` patterns while chrome is active.
+    ///
+    /// - Parameter painter: Clipped, translated surface for the desktop.
     public override func draw(_ painter: Painter) {
         let theme = effectiveTheme
 

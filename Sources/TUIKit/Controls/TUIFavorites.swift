@@ -154,6 +154,10 @@ public final class TUIFavorites: TUIView {
 
     // MARK: - Drawing
 
+    /// Draws the items that fit left to right in the header style, then the `>>` overflow button
+    /// when some did not fit. An empty bar shows `emptyText`.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let theme = effectiveTheme
         painter.fill(bounds, with: TerminalCell(character: " ", style: theme.header))
@@ -185,6 +189,11 @@ public final class TUIFavorites: TUIView {
 
     // MARK: - Input
 
+    /// A left press on an item calls `onActivate` with its index; one on `>>` opens the overflow
+    /// menu of the items that did not fit.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         guard mouse.action == .press, mouse.button == .left, mouse.position.y == 0 else {
             return false

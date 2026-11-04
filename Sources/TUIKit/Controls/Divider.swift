@@ -77,6 +77,8 @@ public final class Divider: TUIView {
     }
 
     /// Draws the line, then junctions against perpendicular siblings.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let theme = effectiveTheme
         let characters = theme.dividerStyle.characters
@@ -212,6 +214,9 @@ public final class Divider: TUIView {
     // MARK: - Dragging
 
     /// Arrows move a focused draggable divider one cell.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         guard isDraggable, key.modifiers.isEmpty else {
             return false
@@ -240,6 +245,9 @@ public final class Divider: TUIView {
     }
 
     /// Press grabs a draggable divider; drags move it.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         guard isDraggable else {
             return false

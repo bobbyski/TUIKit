@@ -214,6 +214,7 @@ public final class Panel: TUIView {
         )
     }
 
+    /// Sizes `content` to the inside of the border (see ``contentRect(forBounds:)``).
     public override func layoutSubviews() {
         content.frame = Self.contentRect(forBounds: bounds)
     }
@@ -225,6 +226,8 @@ public final class Panel: TUIView {
     /// a centered title, and circular close/maximize buttons (Phase 10).
     /// Everything else — side and bottom borders, junctions, embedded
     /// scrollbars — is unchanged, as is the whole panel on plain terminals.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let theme = effectiveTheme
 
@@ -590,6 +593,9 @@ public final class Panel: TUIView {
 
     /// Click on `[x]` closes; click on `[+]`/`[=]` maximizes/restores; presses
     /// and drags on an embedded border scrollbar scroll its client.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         switch mouse.action {
         case .press where mouse.button == .left:

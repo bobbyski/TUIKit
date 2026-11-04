@@ -27,6 +27,8 @@ public struct HighlightState: Hashable, Sendable {
     public var rawValue: Int
 
     /// Creates a state.
+    ///
+    /// - Parameter rawValue: The highlighter's packed state. Defaults to 0, the initial state.
     public init(rawValue: Int = 0) {
         self.rawValue = rawValue
     }
@@ -35,7 +37,7 @@ public struct HighlightState: Hashable, Sendable {
     public static let initial = HighlightState()
 }
 
-/// What a highlighted span *is* — semantic, never a colour. The view maps
+/// What a highlighted span *is* — semantic, never a color. The view maps
 /// kinds onto styles, so a highlighter works under every theme.
 public enum HighlightKind: Hashable, Sendable, CaseIterable {
     /// Ordinary source text.
@@ -88,6 +90,11 @@ public struct HighlightSpan: Hashable, Sendable {
     public var kind: HighlightKind
 
     /// Creates a span.
+    ///
+    /// - Parameters:
+    ///   - start: Offset of the first character.
+    ///   - length: Number of characters.
+    ///   - kind: What the span is.
     public init(start: Int, length: Int, kind: HighlightKind) {
         self.start = start
         self.length = length
@@ -114,6 +121,9 @@ public enum SyntaxHighlighters {
     /// The built-in highlighter for a language, or nil when the language
     /// falls through to the RichSwift keyword path (`swift`, `python`,
     /// `json`, …).
+    ///
+    /// - Parameter language: A language name, matched ignoring case (`html`, `js`, `css`, …).
+    /// - Returns: A new highlighter for the language, or `nil` when it has none built in.
     public static func builtIn(for language: String) -> (any SyntaxHighlighting)? {
         switch language.lowercased() {
         case "html", "htm", "xhtml":

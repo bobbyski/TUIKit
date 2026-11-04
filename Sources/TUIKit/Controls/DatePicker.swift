@@ -124,6 +124,8 @@ public final class DatePicker: TUIView {
     }
 
     /// Draws the segmented field (calendar mode draws through its subview).
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         guard mode != .calendar else {
             return
@@ -151,6 +153,9 @@ public final class DatePicker: TUIView {
     }
 
     /// Arrows move/step segments; Space opens the calendar popup.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         guard mode != .calendar, key.modifiers.isEmpty else {
             return false
@@ -183,6 +188,9 @@ public final class DatePicker: TUIView {
     }
 
     /// Click focuses a segment, or opens the popup on the `▾`.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         guard mode != .calendar, mouse.action == .press, mouse.button == .left, mouse.position.y == 0 else {
             return false

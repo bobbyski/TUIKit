@@ -60,11 +60,16 @@ public protocol FileSystemProvider {
 
 public extension FileSystemProvider {
     /// Read-only by default: New Folder does nothing.
+    ///
+    /// - Parameter path: Absolute path of the directory to create.
+    /// - Returns: Always `false`.
     func createDirectory(at path: String) -> Bool {
         false
     }
 
     /// No sidebar shortcuts by default.
+    ///
+    /// - Returns: An empty list.
     func standardLocations() -> [FileDialog.Location] {
         []
     }

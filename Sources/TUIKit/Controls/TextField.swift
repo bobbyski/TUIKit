@@ -107,10 +107,12 @@ public final class TextField: TUIView {
     /// arm exists to prevent.
     public var onEndEditing: (String) -> Void = { _ in }
 
+    /// Calls `onBeginEditing` when the field takes focus.
     public override func didBecomeFirstResponder() {
         onBeginEditing()
     }
 
+    /// Calls `onEndEditing` with the current text when the field loses focus.
     public override func didResignFirstResponder() {
         onEndEditing(text)
     }
@@ -132,7 +134,7 @@ public final class TextField: TUIView {
     ///
     /// A field had a cursor and no selection until the escalating
     /// double-click needed somewhere to put "the word" — so this is the
-    /// smallest selection that makes that behaviour honest: it draws, it is
+    /// smallest selection that makes that behavior honest: it draws, it is
     /// what ^C copies, and typing replaces it. It is not a full selection
     /// model — no shift-arrow, no drag — and it should grow into one rather
     /// than be worked around.
@@ -188,6 +190,8 @@ public final class TextField: TUIView {
     }
 
     /// Draws the visible slice, placeholder, and cursor.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let width = bounds.size.width
 
@@ -332,6 +336,9 @@ public final class TextField: TUIView {
     }
 
     /// Editing keys, cursor movement, and submit.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         // Plain and shifted characters insert; anything with control or alt
         // is not ours.
@@ -457,6 +464,9 @@ public final class TextField: TUIView {
     }
 
     /// Click places the cursor; double-click walks word → everything → none.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         guard mouse.button == .left else {
             return false

@@ -3,7 +3,7 @@
 // See the LICENSE file at the repository root for the full text.
 
 /// A flexible empty component that soaks up leftover space in a stack,
-/// pushing its neighbours apart (the named form of a spacer view).
+/// pushing its neighbors apart (the named form of a spacer view).
 public final class Spacer: TUIView {
     /// Creates a spacer.
     ///
@@ -139,16 +139,34 @@ public struct Tab {
 @resultBuilder
 public enum TabBuilder {
     /// Collects a single tab.
+    ///
+    /// - Parameter tab: The tab written in the builder block.
+    /// - Returns: A one-element list holding `tab`.
     public static func buildExpression(_ tab: Tab) -> [Tab] { [tab] }
     /// Flattens the block's parts.
+    ///
+    /// - Parameter parts: The tab lists of the block's statements, in order.
+    /// - Returns: All parts' tabs in one list, in order.
     public static func buildBlock(_ parts: [Tab]...) -> [Tab] { parts.flatMap { $0 } }
     /// Keeps the `if` branch's parts (or none).
+    ///
+    /// - Parameter part: The `if` branch's tabs, or `nil` when the condition is false.
+    /// - Returns: The branch's tabs, or an empty list.
     public static func buildOptional(_ part: [Tab]?) -> [Tab] { part ?? [] }
     /// Keeps the `if` branch's parts.
+    ///
+    /// - Parameter first: The `if` branch's tabs.
+    /// - Returns: `first`, unchanged.
     public static func buildEither(first: [Tab]) -> [Tab] { first }
     /// Keeps the `else` branch's parts.
+    ///
+    /// - Parameter second: The `else` branch's tabs.
+    /// - Returns: `second`, unchanged.
     public static func buildEither(second: [Tab]) -> [Tab] { second }
     /// Flattens a `for` loop's parts.
+    ///
+    /// - Parameter parts: The tab lists of each loop iteration, in order.
+    /// - Returns: All iterations' tabs in one list, in order.
     public static func buildArray(_ parts: [[Tab]]) -> [Tab] { parts.flatMap { $0 } }
 }
 

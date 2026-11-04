@@ -295,6 +295,8 @@ public final class TableView: TUIView {
     }
 
     /// Draws the header and the visible slice of rows.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let width = bounds.size.width
 
@@ -358,6 +360,7 @@ public final class TableView: TUIView {
     /// Which cell a point falls in, or nil for the header and past the rows.
     ///
     /// - Parameter point: In this view's coordinates.
+    /// - Returns: The row and column under the point, or `nil`.
     public func cell(at point: Point) -> (row: Int, column: Int)? {
         guard point.y > 0, let column = columnIndex(at: point.x) else {
             return nil
@@ -373,6 +376,9 @@ public final class TableView: TUIView {
     }
 
     /// Navigation and activation keys (identical model to `ListView`).
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         if allowsReordering, key.modifiers == .alt, let cursor = navigation.selectedIndex {
             switch key.key {
@@ -445,6 +451,9 @@ public final class TableView: TUIView {
     /// A settled click on the header sorts; on a data row it selects (and
     /// activates on a double); the wheel scrolls. Nothing acts on the raw
     /// press, so a double-click never runs the single-click action first.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         switch mouse.action {
         case .press where mouse.button == .left:

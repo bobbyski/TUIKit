@@ -96,7 +96,7 @@ public final class ToolbarItem {
         ///
         /// This is how something gets pinned to the right-hand end: put one
         /// before it. With none, leftover width simply goes unused at the
-        /// end, which is the old behaviour and still the default.
+        /// end, which is the old behavior and still the default.
         case flexibleSpace
     }
 
@@ -187,6 +187,7 @@ public final class ToolbarItem {
     ///   - isEnabled: Whether it can be activated.
     ///   - isVisible: Whether it appears at all.
     ///   - action: Called on activation.
+    ///   - isFlexible: Whether a hosted `.view` absorbs leftover width.
     public init(
         kind: Kind,
         title: String = "",
@@ -228,6 +229,8 @@ public final class ToolbarItem {
     }
 
     /// A divider.
+    ///
+    /// - Returns: A new divider item.
     public static func divider() -> ToolbarItem {
         ToolbarItem(kind: .divider)
     }
@@ -236,11 +239,14 @@ public final class ToolbarItem {
     ///
     /// - Parameter width: Cells. Defaults to two — enough to read as a gap
     ///   without reading as a missing item.
+    /// - Returns: A new fixed-gap item; a negative width counts as 0.
     public static func space(_ width: Int = 2) -> ToolbarItem {
         ToolbarItem(kind: .space(max(0, width)))
     }
 
     /// A gap that shares out the leftover width.
+    ///
+    /// - Returns: A new flexible-gap item.
     public static func flexibleSpace() -> ToolbarItem {
         ToolbarItem(kind: .flexibleSpace)
     }
@@ -252,6 +258,7 @@ public final class ToolbarItem {
     ///   - title: A name, for the overflow menu and for tests.
     ///   - flexible: Whether the control absorbs leftover width — the
     ///     browser-address-field case. See ``isFlexible``.
+    /// - Returns: A new item hosting the control.
     public static func view(_ view: TUIView, title: String = "", flexible: Bool = false) -> ToolbarItem {
         ToolbarItem(kind: .view(view), title: title, isFlexible: flexible)
     }
@@ -369,7 +376,6 @@ public final class Toolbar: TUIView {
     ///   - title: Text shown for the item.
     ///   - icon: Optional leading glyph.
     ///   - isEnabled: Whether the item can be activated.
-    ///   - isVisible: Whether the item appears at all.
     ///   - action: Called when the item activates.
     /// - Returns: The created item.
     @discardableResult
@@ -383,6 +389,13 @@ public final class Toolbar: TUIView {
     }
 
     /// Appends a command with a plain glyph icon — the common case.
+    ///
+    /// - Parameters:
+    ///   - title: Text shown for the item.
+    ///   - glyph: The one-cell icon drawn before the title.
+    ///   - isEnabled: Whether the item can be activated. Defaults to `true`.
+    ///   - action: Called when the item activates.
+    /// - Returns: The created item.
     @discardableResult
     public func addItem(
         _ title: String,
@@ -402,6 +415,9 @@ public final class Toolbar: TUIView {
     /// bar.add(.flexibleSpace())
     /// bar.addItem("Settings", glyph: "⚙") { showSettings() }
     /// ```
+    ///
+    /// - Parameter item: The item to append.
+    /// - Returns: The item itself, now owned by this toolbar.
     @discardableResult
     public func add(_ item: ToolbarItem) -> ToolbarItem {
         insert(item, at: items.count)
@@ -410,8 +426,8 @@ public final class Toolbar: TUIView {
     /// Inserts an item at a position.
     ///
     /// With `remove(at:)` and `move(from:to:)` this is the whole of what a
-    /// customisable toolbar needs: adding, removing and reordering ARE
-    /// customisation. A bar that could only be built once left
+    /// customizable toolbar needs: adding, removing and reordering ARE
+    /// customization. A bar that could only be built once left
     /// `insertItem(withItemIdentifier:at:)`, `removeItem(at:)` and
     /// `allowsUserCustomization` unimplementable by anything sitting on top
     /// of it.
@@ -438,7 +454,7 @@ public final class Toolbar: TUIView {
     /// Removes the item at a position.
     ///
     /// - Parameter index: Which one. Out of range is a no-op, not a crash: a
-    ///   customisation palette works from a list that may be one edit behind.
+    ///   customization palette works from a list that may be one edit behind.
     /// - Returns: The removed item, or nil.
     @discardableResult
     public func remove(at index: Int) -> ToolbarItem? {
@@ -470,7 +486,7 @@ public final class Toolbar: TUIView {
         }
     }
 
-    /// Moves an item, which is the third of the three things customising a
+    /// Moves an item, which is the third of the three things customizing a
     /// toolbar means.
     ///
     /// - Parameters:
@@ -490,6 +506,7 @@ public final class Toolbar: TUIView {
     /// The item at a position, or nil.
     ///
     /// - Parameter index: Which one.
+    /// - Returns: The item at `index`, or `nil` when the index is out of range.
     public func item(at index: Int) -> ToolbarItem? {
         items.indices.contains(index) ? items[index] : nil
     }
@@ -521,13 +538,13 @@ public final class Toolbar: TUIView {
         Size(width: naturalWidth, height: rowCount)
     }
 
-    /// Overrides the bar's resting colours.
+    /// Overrides the bar's resting colors.
     ///
     /// A toolbar defaults to the theme's header style, which inside a window
-    /// is the window's TITLE colour — and a bar wearing the title bar's paint
+    /// is the window's TITLE color — and a bar wearing the title bar's paint
     /// reads as part of the frame rather than as a strip of commands. Setting
     /// this lets a host dress the bar as chrome instead: in OmegaCLIDE's Turbo
-    /// themes it takes the menu bar's grey, so menu strip, toolbar and status
+    /// themes it takes the menu bar's gray, so menu strip, toolbar and status
     /// strip are visibly one family and the document is the only blue.
     ///
     /// Disabled items keep their dimmed foreground but borrow this
@@ -538,13 +555,13 @@ public final class Toolbar: TUIView {
         }
     }
 
-    /// Overrides the colour of items that cannot be used.
+    /// Overrides the color of items that cannot be used.
     ///
     /// The theme's placeholder style is the default and is right inside a
     /// document, where it means "nothing here yet". On a command bar it has
     /// to mean "this command exists but not now", and a host that has already
     /// dressed the bar (see ``chromeStyle``) is the only thing that knows
-    /// which grey reads as off against it.
+    /// which gray reads as off against it.
     public var disabledStyle: CellStyle? {
         didSet {
             setNeedsDisplay()
@@ -632,6 +649,8 @@ public final class Toolbar: TUIView {
     }
 
     /// Draws the header-styled strip, its items, and the overflow button.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let theme = effectiveTheme
         painter.fill(bounds, with: TerminalCell(character: " ", style: barStyle(theme)))
@@ -717,6 +736,9 @@ public final class Toolbar: TUIView {
     }
 
     /// Arrows move between slots; Home/End jump; Return/Space activates.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         guard key.modifiers.isEmpty else {
             return false
@@ -759,6 +781,9 @@ public final class Toolbar: TUIView {
     /// Click activates the item (or opens the overflow menu) under the
     /// pointer. An item carrying a long-press action activates on release
     /// instead, so holding it can fire the alternate action.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         guard mouse.position.y >= 0, mouse.position.y < max(1, bounds.size.height) else {
             return false
@@ -1173,10 +1198,14 @@ public final class Toolbar: TUIView {
     /// The horizontal span a range of items occupies, or nil when none of
     /// them are visible.
     ///
-    /// `Ribbon` uses it to centre a caption under the group it names, and it
+    /// `Ribbon` uses it to center a caption under the group it names, and it
     /// has to come from the toolbar because the toolbar owns the layout — a
     /// ribbon computing its own would be a second implementation of the
     /// arithmetic that the flexible-space pass just made non-obvious.
+    ///
+    /// - Parameter range: Item indices; the part past the visible items is ignored.
+    /// - Returns: The leftmost column and the width the visible items in the range cover, in this
+    ///   view's coordinates, or `nil`.
     public func span(ofItems range: Range<Int>) -> (x: Int, width: Int)? {
         let plan = layout()
         let visible = range.clamped(to: 0..<plan.visibleCount)

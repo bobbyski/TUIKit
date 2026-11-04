@@ -34,6 +34,16 @@ public struct LogEntry: Hashable, Sendable, Codable, Identifiable {
     public let function: String
 
     /// Creates an entry.
+    ///
+    /// - Parameters:
+    ///   - id: A stable identity, unique within the logger that made it.
+    ///   - date: When the entry was logged.
+    ///   - level: How serious it is.
+    ///   - category: The part of the program it came from.
+    ///   - message: The text; it may run to several lines.
+    ///   - file: The file the call was made from, usually `#fileID`.
+    ///   - line: The line the call was made from.
+    ///   - function: The function the call was made from.
     public init(id: UInt64, date: Date, level: LogLevel, category: LogCategory,
                 message: String, file: String, line: Int, function: String) {
         self.id = id

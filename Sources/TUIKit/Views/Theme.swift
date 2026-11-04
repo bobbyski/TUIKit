@@ -136,6 +136,7 @@ extension Theme {
     ///   - background: Window background.
     ///   - foreground: Text color.
     ///   - accent: Highlight color.
+    /// - Returns: A theme whose `base` palette fills every slot from the three colors, with no per-context overlays.
     public static func surface(
         _ name: String,
         background: TerminalColor,
@@ -447,13 +448,13 @@ extension Theme {
 
     /// Turbo Ambiance — Turbo, with two things drawn rather than typed.
     ///
-    /// Every colour is Turbo's and every surface is Turbo's. Two pieces of
+    /// Every color is Turbo's and every surface is Turbo's. Two pieces of
     /// chrome are handed to the vector layer instead of being spelled in
     /// cells:
     ///
     /// * the **title bar**, a flat bar of Turbo's bright blue with rounded
     ///   top corners and circular window buttons;
-    /// * the **buttons**, the same grey pill Turbo already draws, with
+    /// * the **buttons**, the same gray pill Turbo already draws, with
     ///   rounded corners and a clean edge instead of block characters.
     ///
     /// No desktop gradient, no shadow, no translucency — the things that

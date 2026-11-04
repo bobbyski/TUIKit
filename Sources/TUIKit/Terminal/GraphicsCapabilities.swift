@@ -53,6 +53,14 @@ public struct GraphicsCapabilities: Equatable, Sendable {
     ///
     /// Every flag defaults to off, which is the honest default for a
     /// question nobody answered.
+    ///
+    /// - Parameters:
+    ///   - rasterFormats: The image formats the terminal can draw; defaults to none.
+    ///   - supportsSprites: Whether the terminal supports sprites.
+    ///   - supportsLayerScroll: Whether the terminal supports scrolling a layer in place.
+    ///   - supportsClipping: Whether the terminal supports clip regions.
+    ///   - supportsHitRegions: Whether the terminal supports hit regions.
+    ///   - supportsUnderTextRaster: Whether raster draws on the plane under the text.
     public init(
         rasterFormats: Set<ChromeCommand.ImageFormat> = [],
         supportsSprites: Bool = false,
@@ -80,6 +88,7 @@ public struct GraphicsCapabilities: Equatable, Sendable {
     /// Whether an image in this format can be sent at all.
     ///
     /// - Parameter format: The raster format.
+    /// - Returns: `true` when `format` is in ``rasterFormats``.
     public func accepts(_ format: ChromeCommand.ImageFormat) -> Bool {
         rasterFormats.contains(format)
     }

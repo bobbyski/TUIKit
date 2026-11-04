@@ -32,6 +32,9 @@ extension ChartFidelity {
     /// numbers bare, others to at most two places with trailing zeros
     /// trimmed. Tick steps accumulate floating-point error (0.2 × 3 is
     /// 0.6000000000000001), which `String(value)` would print in full.
+    ///
+    /// - Parameter value: The tick value.
+    /// - Returns: The value rounded to two places, without trailing zeros or a trailing point.
     public static func trimmed(_ value: Double) -> String {
         let rounded = (value * 100).rounded() / 100
         if rounded == rounded.rounded(), abs(rounded) < Double(Int.max) { return String(Int(rounded)) }
@@ -85,7 +88,7 @@ public final class Sparkline: TUIView {
         }
     }
 
-    /// Colour override. `nil` (the default) draws in the theme's accent.
+    /// Color override. `nil` (the default) draws in the theme's accent.
     public var style: CellStyle? {
         didSet {
             if style != oldValue {
@@ -118,6 +121,8 @@ public final class Sparkline: TUIView {
     /// levels), as glyphs everywhere else. Set
     /// ``TUIView/suppressesVectorChrome`` to pin the glyph rendering on any
     /// terminal.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let width = bounds.size.width
 

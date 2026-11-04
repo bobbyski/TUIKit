@@ -144,6 +144,8 @@ public final class TokenField: TUIView {
     }
 
     /// Draws the chips.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let theme = effectiveTheme
         var chip = theme.selection
@@ -164,6 +166,9 @@ public final class TokenField: TUIView {
     }
 
     /// A click on a chip's `×` removes it; elsewhere on a chip does nothing.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         guard mouse.action == .press, mouse.button == .left, mouse.position.y == 0 else {
             return false

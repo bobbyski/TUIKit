@@ -211,6 +211,9 @@ open class Dialog: Window {
     }
 
     /// Esc activates the cancel button before anything else sees the key.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func handleHotKey(_ key: KeyInput) -> Bool {
         guard key.key == .escape, key.modifiers.isEmpty, let cancelButton else {
             return false
@@ -221,6 +224,9 @@ open class Dialog: Window {
     }
 
     /// Return activates the default button when nothing else consumed it.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func handleColdKey(_ key: KeyInput) -> Bool {
         guard key.key == .enter, key.modifiers.isEmpty, let defaultButton else {
             return false
@@ -235,6 +241,9 @@ open class Dialog: Window {
     /// Only presses on chrome no control consumed bubble up to here, and the
     /// window captures the gesture, so a drag tracks even when the pointer
     /// briefly outruns the frame.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     open override func mouseEvent(_ mouse: MouseInput) -> Bool {
         switch mouse.action {
         case .press where mouse.button == .left:

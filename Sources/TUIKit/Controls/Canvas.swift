@@ -79,6 +79,8 @@ public final class Canvas: TUIView {
     }
 
     /// Chrome with cells over it, cells alone, or the placeholder.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         if let drawChrome, let chrome = painter.chrome, chrome.covers(bounds) {
             painter.withBase(CellStyle()).fill(bounds, with: .blank)   // let the chrome show through

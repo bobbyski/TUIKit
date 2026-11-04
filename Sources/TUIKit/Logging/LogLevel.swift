@@ -46,6 +46,12 @@ public struct LogLevel: Hashable, Sendable, Codable, Comparable,
     ///
     /// `icon` and `color` default to the band the severity falls in, so a
     /// custom level looks like its neighbors without being told to.
+    ///
+    /// - Parameters:
+    ///   - name: The level's name; it is uppercased.
+    ///   - severity: Where it sorts; higher is more serious. The standard ladder runs from 0 (trace) to 60 (fault).
+    ///   - icon: The badge for console lines, or `nil` for the badge of the severity's band.
+    ///   - color: The ink for the level's lines, or `nil` for the color of the severity's band.
     public init(_ name: String, severity: Int, icon: String? = nil, color: TerminalColor? = nil) {
         let upper = name.uppercased()
         self.name = upper
@@ -59,6 +65,8 @@ public struct LogLevel: Hashable, Sendable, Codable, Comparable,
     /// `"warning"` is ``warning``, with its severity and its badge. A name
     /// nobody has heard of gets `info`'s severity, because a level that
     /// silently sorted below `trace` would vanish from every log.
+    ///
+    /// - Parameter value: The level's name, in any case.
     public init(stringLiteral value: String) {
         if let known = Self.known[value.uppercased()] {
             self = known
@@ -68,6 +76,9 @@ public struct LogLevel: Hashable, Sendable, Codable, Comparable,
     }
 
     /// Reads a level written either as a bare name or as name-and-severity.
+    ///
+    /// - Parameter decoder: The decoder to read a name string, or a one-entry `{name: severity}` object, from.
+    /// - Throws: `DecodingError` when the value is neither, or the object is empty.
     public init(from decoder: Decoder) throws {
         let container = try decoder.singleValueContainer()
 
@@ -88,6 +99,9 @@ public struct LogLevel: Hashable, Sendable, Codable, Comparable,
     /// Encodes as the bare name for a known level, so a saved log reads as
     /// `"WARNING"`; as name-and-severity for a custom one, so it comes back
     /// sorting where it did.
+    ///
+    /// - Parameter encoder: The encoder to write the level to.
+    /// - Throws: Any error the encoder raises.
     public func encode(to encoder: Encoder) throws {
         var container = encoder.singleValueContainer()
 
@@ -103,6 +117,8 @@ public struct LogLevel: Hashable, Sendable, Codable, Comparable,
 
     /// Hashed by name, so a category override keyed by one value matches an
     /// entry logged with another of the same name.
+    ///
+    /// - Parameter hasher: The hasher to feed the name to.
     public func hash(into hasher: inout Hasher) { hasher.combine(name) }
 
     /// Ordered by severity, then by name so a sort is stable.
@@ -181,17 +197,27 @@ public struct LogCategory: Hashable, Sendable, Codable,
     public let rawValue: String
 
     /// Creates a category.
+    ///
+    /// - Parameter rawValue: The category's name, used as given (case matters).
     public init(_ rawValue: String) { self.rawValue = rawValue }
 
     /// Creates a category from a literal.
+    ///
+    /// - Parameter value: The category's name, used as given (case matters).
     public init(stringLiteral value: String) { self.rawValue = value }
 
     /// Reads a category from a bare string.
+    ///
+    /// - Parameter decoder: The decoder to read the category's name from.
+    /// - Throws: `DecodingError` when the value is not a string.
     public init(from decoder: Decoder) throws {
         rawValue = try decoder.singleValueContainer().decode(String.self)
     }
 
     /// Writes a category as a bare string.
+    ///
+    /// - Parameter encoder: The encoder to write the name to.
+    /// - Throws: Any error the encoder raises.
     public func encode(to encoder: Encoder) throws {
         var container = encoder.singleValueContainer()
         try container.encode(rawValue)

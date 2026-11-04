@@ -6,7 +6,7 @@ import Foundation
 
 /// A dialog that belongs to one window (PLAN Phase 11.2).
 ///
-/// A `Dialog` centres on the screen and owns all input while it is key: it is
+/// A `Dialog` centers on the screen and owns all input while it is key: it is
 /// the app asking a question. A sheet is narrower in both senses — it hangs
 /// from a particular window's title row, and it blocks **only that window**.
 /// The rest of a non-modal stack stays live, which is the whole point: saving
@@ -18,7 +18,7 @@ import Foundation
 ///
 /// **It is not modal in the app-wide sense**, and deliberately does not set
 /// `isModal`: that flag makes the key window swallow every click aimed
-/// anywhere else, which is the behaviour a sheet exists to avoid. The host is
+/// anywhere else, which is the behavior a sheet exists to avoid. The host is
 /// blocked instead, by the window router sending its presses here.
 public final class Sheet: Dialog {
     /// The window this sheet hangs from.
@@ -46,11 +46,11 @@ public final class Sheet: Dialog {
         level = host.level   // drawn with its window, not above every palette
     }
 
-    /// Places the sheet under its host's title row, centred on it.
+    /// Places the sheet under its host's title row, centered on it.
     ///
     /// Clamped to the desktop, because a host near the right-hand edge would
     /// otherwise hang its sheet off the screen — and a sheet you cannot read
-    /// is worse than one that is a few cells off centre.
+    /// is worse than one that is a few cells off center.
     ///
     /// - Parameter desktop: The area windows live in.
     func anchor(in desktop: Rect) {

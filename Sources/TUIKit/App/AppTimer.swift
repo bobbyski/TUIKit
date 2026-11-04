@@ -14,7 +14,7 @@ import Foundation
 public protocol TimerSource: Sendable {
     /// A stream that yields roughly every `interval`.
     ///
-    /// The stream is cancelled (and its underlying timing torn down) when
+    /// The stream is canceled (and its underlying timing torn down) when
     /// its continuation terminates.
     ///
     /// - Parameter interval: Time between ticks.
@@ -33,7 +33,7 @@ public struct ClockTimerSource: TimerSource {
     /// A stream that yields after each `interval` elapses.
     ///
     /// - Parameter interval: Time between ticks.
-    /// - Returns: An endless stream of ticks until cancelled.
+    /// - Returns: An endless stream of ticks until canceled.
     public func ticks(every interval: Duration) -> AsyncStream<Void> {
         AsyncStream { continuation in
             let task = Task {
@@ -123,7 +123,7 @@ public final class AppTimer {
     /// after its first fire.
     public let repeats: Bool
 
-    /// Whether the timer has been cancelled.
+    /// Whether the timer has been canceled.
     public private(set) var isCancelled = false
 
     // Called on each tick, on the MainActor, inside the run loop.

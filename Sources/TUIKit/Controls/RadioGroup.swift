@@ -88,6 +88,13 @@ public final class RadioGroup: TUIView {
         }
     }
 
+    /// Selects an option.
+    ///
+    /// - Parameters:
+    ///   - index: The option to select. An index out of range, or the one already selected, changes
+    ///     nothing.
+    ///   - notify: Whether `onSelectionChanged` fires. Off by default, so the owner setting the
+    ///     view is not taken for a user choice.
     public func select(_ index: Int, notify: Bool = false) {
         guard options.indices.contains(index), index != selectedIndex else {
             return
@@ -105,6 +112,8 @@ public final class RadioGroup: TUIView {
     ///
     /// When focused, the current row (the selection, or the first row when
     /// nothing is selected yet) is fully inverted so focus is always visible.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let focusRow = selectedIndex ?? 0
 
@@ -123,6 +132,9 @@ public final class RadioGroup: TUIView {
     }
 
     /// Arrows move the selection.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         guard key.modifiers.isEmpty, !options.isEmpty else {
             return false
@@ -143,6 +155,9 @@ public final class RadioGroup: TUIView {
     }
 
     /// Click selects the clicked row.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         guard mouse.action == .press,
               mouse.button == .left,

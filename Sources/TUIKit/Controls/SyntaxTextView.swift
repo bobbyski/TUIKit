@@ -90,9 +90,14 @@ public final class SyntaxTextView: TUIView {
     public struct GutterMark: Equatable, Sendable {
         /// The character drawn, such as `●` or `▶`.
         public var symbol: Character
-        /// Its colours.
+        /// Its colors.
         public var style: CellStyle
 
+        /// Creates a gutter mark.
+        ///
+        /// - Parameters:
+        ///   - symbol: The character drawn, such as `●` or `▶`.
+        ///   - style: Its colors. Defaults to the plain style.
         public init(_ symbol: Character, style: CellStyle = CellStyle()) {
             self.symbol = symbol
             self.style = style
@@ -119,7 +124,7 @@ public final class SyntaxTextView: TUIView {
         }
     }
 
-    /// The gutter rule's style by 0-based line: a changed line's colour, as an
+    /// The gutter rule's style by 0-based line: a changed line's color, as an
     /// editor's change bar. Lines without one draw the rule dim.
     public var gutterRuleStyles: [Int: CellStyle] = [:] {
         didSet {
@@ -538,6 +543,8 @@ public final class SyntaxTextView: TUIView {
 
     /// Draws the gutter and the visible, highlighted slice of lines, with
     /// selection and find-match overlays.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let width = bounds.size.width
         let height = bounds.size.height
@@ -711,6 +718,9 @@ public final class SyntaxTextView: TUIView {
     // MARK: - Keyboard
 
     /// Movement (Shift extends), editing, clipboard, and history keys.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         if let handled = handleChord(key) {
             return handled
@@ -861,6 +871,9 @@ public final class SyntaxTextView: TUIView {
 
     /// Click places the cursor (or works a scrollbar), drag selects,
     /// double-click selects the word, triple-click the line; wheel scrolls.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         let width = bounds.size.width
         let height = bounds.size.height
@@ -1198,6 +1211,8 @@ extension SyntaxTextView: BorderScrollable {
     }
 
     /// Scrolls to a first-visible line, clamped.
+    ///
+    /// - Parameter vertical: The line to show first.
     public func setScrollOffset(vertical newOffset: Int) {
         let viewport = scrollLayout().contentHeight
         offset.y = min(max(0, lines.count - viewport), max(0, newOffset))
@@ -1205,6 +1220,8 @@ extension SyntaxTextView: BorderScrollable {
     }
 
     /// Scrolls to a first-visible column, clamped.
+    ///
+    /// - Parameter horizontal: The column to show first.
     public func setScrollOffset(horizontal newOffset: Int) {
         let viewport = scrollLayout().contentWidth
         offset.x = min(max(0, longestLine - viewport), max(0, newOffset))

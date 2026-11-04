@@ -167,6 +167,8 @@ public final class Navigator: TUIView {
     }
 
     /// Draws the header: Back (below the root) and the title.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         guard showsHeader, bounds.size.width > 0, bounds.size.height > 0 else {
             return
@@ -193,6 +195,9 @@ public final class Navigator: TUIView {
 
     /// Esc and Backspace pop (bubbled up from the top view when unused);
     /// Enter pops while the header is focused.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         guard key.modifiers.isEmpty, depth > 1 else {
             return false
@@ -211,6 +216,9 @@ public final class Navigator: TUIView {
     }
 
     /// A click on `◂ Back` pops.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         guard showsHeader, depth > 1, mouse.action == .press, mouse.button == .left,
               mouse.position.y == 0, (1...(DisplayWidth.of(backTitle))).contains(mouse.position.x) else {

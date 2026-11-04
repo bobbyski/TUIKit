@@ -168,6 +168,8 @@ public final class Browser: TUIView {
     }
 
     /// Draws the visible columns and their dividers.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let theme = effectiveTheme
         let height = bounds.size.height
@@ -196,6 +198,9 @@ public final class Browser: TUIView {
     }
 
     /// Arrows navigate; Return activates.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         guard key.modifiers.isEmpty else {
             return false
@@ -251,6 +256,9 @@ public final class Browser: TUIView {
     /// A settled click focuses a column and selects the row under the pointer;
     /// a double-click activates it. Nothing acts on the raw press, so a
     /// double-click never runs the single-click (selection) action first.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         switch mouse.action {
         case .press where mouse.button == .left:
@@ -459,11 +467,21 @@ public final class FileSystemBrowserDataSource: BrowserDataSource {
     }
 
     /// Rows for the root directory.
+    ///
+    /// - Parameter browser: The requesting browser.
+    /// - Returns: The root directory's entries (files left out when `showsFiles` is off),
+    ///   directories first, then by name ignoring case.
     public func browserRootItems(_ browser: Browser) -> [BrowserItem] {
         items(at: root)
     }
 
     /// Rows for a directory item's contents.
+    ///
+    /// - Parameters:
+    ///   - browser: The requesting browser.
+    ///   - item: The selected directory item; its `representedValue` is its path.
+    /// - Returns: The directory's entries, sorted as the root's are, or none when the item carries
+    ///   no path.
     public func browser(_ browser: Browser, childrenOf item: BrowserItem) -> [BrowserItem] {
         guard let path = item.representedValue as? String else {
             return []

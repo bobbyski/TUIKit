@@ -38,6 +38,12 @@ public final class Toolbox: TUIView {
         public var action: () -> Void
 
         /// Creates a tool.
+        ///
+        /// - Parameters:
+        ///   - glyph: The picture.
+        ///   - caption: The name.
+        ///   - action: Runs when the tool is activated (Enter, double-click). Defaults to doing
+        ///     nothing.
         public init(glyph: Character, caption: String, action: @escaping () -> Void = {}) {
             self.glyph = glyph
             self.caption = caption
@@ -117,6 +123,8 @@ public final class Toolbox: TUIView {
     }
 
     /// Draws the tools; the selected one wears the selection style.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let theme = effectiveTheme
         painter.fill(bounds, with: .blank)
@@ -141,6 +149,9 @@ public final class Toolbox: TUIView {
     }
 
     /// Arrows move the selection; Enter activates.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         guard key.modifiers.isEmpty, !tools.isEmpty else {
             return false
@@ -173,6 +184,9 @@ public final class Toolbox: TUIView {
     }
 
     /// A click selects; a double-click activates.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         guard mouse.button == .left, let index = cellIndex(at: mouse.position) else {
             return false

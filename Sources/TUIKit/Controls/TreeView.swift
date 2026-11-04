@@ -209,11 +209,15 @@ public final class TreeView: TUIView {
     }
 
     /// Collapses an expanded node, or expands a collapsed one.
+    ///
+    /// - Parameter node: Node to collapse or expand.
     public func toggle(_ node: TreeNode) {
         node.isExpanded ? collapse(node) : expand(node)
     }
 
     /// Draws the visible rows: indentation, disclosure, title.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let height = bounds.size.height
         let width = bounds.size.width
@@ -297,6 +301,9 @@ public final class TreeView: TUIView {
     }
 
     /// Navigation, disclosure (`←`/`→`), and activation keys.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         guard key.modifiers.isEmpty else {
             return false
@@ -369,6 +376,9 @@ public final class TreeView: TUIView {
     /// branch) toggles it, and a double-click on a leaf activates it. Nothing
     /// acts on the raw press, so a double-click never runs the single-click
     /// action first. The wheel scrolls.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         let height = bounds.size.height
         let overflow = visibleRows.count > height && bounds.size.width > 1

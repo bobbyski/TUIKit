@@ -172,6 +172,8 @@ public final class ListView: TUIView {
 
     /// Draws the visible rows (selected row inverts) and, when the content
     /// overflows, a proportional scroll indicator in the reserved last column.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let height = bounds.size.height
         let width = bounds.size.width
@@ -232,6 +234,9 @@ public final class ListView: TUIView {
 
 
     /// Navigation and activation keys.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         guard key.modifiers.isEmpty else {
             return false
@@ -278,6 +283,9 @@ public final class ListView: TUIView {
 
     /// A settled click selects (and activates on a double); the wheel scrolls
     /// without moving the selection.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         let height = bounds.size.height
         let overflow = items.count > height && bounds.size.width > 1

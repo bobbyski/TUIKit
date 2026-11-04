@@ -206,7 +206,7 @@ open class TUIView {
     ///
     /// The terminal's `NSView.toolTip` — and, like it, inherited: the owning
     /// `Window` walks up from whatever the pointer is over to the nearest
-    /// view that sets one, so a container can label a row of unlabelled
+    /// view that sets one, so a container can label a row of unlabeled
     /// glyph buttons in one place.
     ///
     /// Shown by ``TooltipPanel`` after ``Window/tooltipDelay``, and dismissed
@@ -648,6 +648,9 @@ open class TUIView {
     ///
     /// A view is considered an ancestor of itself, so this answers `self`
     /// when one view contains the other.
+    ///
+    /// - Parameter other: The view to compare with.
+    /// - Returns: The deepest view in both superview chains, or `nil` when the chains never meet.
     public func nearestCommonAncestor(with other: TUIView) -> TUIView? {
         var chain: Set<ObjectIdentifier> = []
         var current: TUIView? = self

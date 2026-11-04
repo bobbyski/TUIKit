@@ -14,7 +14,7 @@
 /// a bar *is* the value, not a placeholder for it. On a VectorTerminal the
 /// ring and dial draw as real sectors with the value label over them.
 ///
-/// Thresholds colour the fill: `warningThreshold` and `criticalThreshold`
+/// Thresholds color the fill: `warningThreshold` and `criticalThreshold`
 /// (fractions 0…1) switch the fill from the accent to the theme's warning
 /// and error accents once crossed — the same bands `LevelIndicator` uses.
 ///
@@ -144,8 +144,12 @@ public final class Gauge: TUIView {
         setNeedsDisplay()
     }
 
-    /// The colour the fill wears at the current value: accent, warning, or
+    /// The color the fill wears at the current value: accent, warning, or
     /// error once a threshold is crossed.
+    ///
+    /// - Parameter theme: The theme whose accents to choose from.
+    /// - Returns: The error accent once `fraction` reaches `criticalThreshold`, else the warning
+    ///   accent once it reaches `warningThreshold`, else the chart accent.
     public func fillColor(_ theme: ResolvedTheme) -> TerminalColor {
         if let criticalThreshold, fraction >= criticalThreshold {
             return theme.errorAccent
@@ -159,6 +163,8 @@ public final class Gauge: TUIView {
     }
 
     /// Ring or dial under VTG; the bar everywhere else.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         painter.fill(bounds, with: .blank)
 

@@ -62,6 +62,8 @@ public final class PathControl: TUIView {
     /// Draws the crumbs; the focused one wears the accent color. When the path
     /// is wider than the view it scrolls left so the tail (the deepest crumbs)
     /// stays visible — a filename never scrolls off the right edge.
+    ///
+    /// - Parameter painter: Clipped, translated surface for this view.
     public override func draw(_ painter: Painter) {
         let theme = effectiveTheme
         let width = bounds.size.width
@@ -100,6 +102,9 @@ public final class PathControl: TUIView {
     }
 
     /// `←`/`→` walk the crumbs; Return chooses.
+    ///
+    /// - Parameter key: Decoded key input.
+    /// - Returns: `true` when the view consumed the key.
     public override func keyDown(_ key: KeyInput) -> Bool {
         guard key.modifiers.isEmpty, !components.isEmpty else {
             return false
@@ -132,6 +137,9 @@ public final class PathControl: TUIView {
     }
 
     /// Click a crumb to choose its prefix path.
+    ///
+    /// - Parameter mouse: Decoded mouse event, position in local coordinates.
+    /// - Returns: `true` when the view consumed the event.
     public override func mouseEvent(_ mouse: MouseInput) -> Bool {
         guard mouse.action == .press, mouse.button == .left else {
             return false
