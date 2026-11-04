@@ -64,6 +64,9 @@ public final class CompletionList: TUIView {
     /// Creates a list following a field, wrapping the field's change and
     /// submit handlers (the ones already set keep running).
     ///
+    /// The field owns the list from here on: nothing else has to keep it.
+    /// The list holds the field weakly, so the two make no cycle.
+    ///
     /// - Parameter field: The field to follow.
     public init(for field: TextField) {
         self.field = field
@@ -74,9 +77,13 @@ public final class CompletionList: TUIView {
         let previousChanged = field.onChanged
         let previousSubmit = field.onSubmit
 
-        field.onChanged = { [weak self] text in
+        // Strong on purpose: this closure is what keeps the list alive. A
+        // weak capture let a list made in a local variable — the common way
+        // to attach one — vanish the moment its scope ended, and the field
+        // simply never showed suggestions.
+        field.onChanged = { text in
             previousChanged(text)
-            self?.refilter()
+            self.refilter()
         }
 
         field.onSubmit = { [weak self] text in

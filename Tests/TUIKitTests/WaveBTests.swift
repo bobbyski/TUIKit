@@ -583,3 +583,26 @@ private let tinyPNG = Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAIAA
     #expect(narrow.height == 10)
     #expect(narrow.y == 15)
 }
+
+@Test @MainActor func aCompletionListNobodyKeepsStillWorks() {
+    // The usual way to attach one: made, configured and dropped in the
+    // function that builds the screen. The field owns it from there.
+    let window = Window(frame: Rect(x: 0, y: 0, width: 40, height: 10))
+    let field = TextField()
+    field.frame = Rect(x: 0, y: 0, width: 20, height: 1)
+    window.addSubview(field)
+
+    func attach() {
+        let completions = CompletionList(for: field)
+        completions.items = ["dev", "design", "docs", "ops"]
+    }
+    attach()
+
+    window.makeFirstResponder(field)
+    window.route(.key(KeyInput(key: .character("d"))))
+
+    let shown = window.subviews.compactMap { $0 as? CompletionList }.first
+    #expect(shown != nil, "the list survived its builder's scope")
+    #expect(shown?.isHidden == false)
+    #expect(shown?.matches == ["dev", "design", "docs"])
+}
