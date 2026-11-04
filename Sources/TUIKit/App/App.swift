@@ -506,7 +506,9 @@ public final class App {
         renderer.chromeEnabled = isVectorChromeActive
         graphicsCapabilities = await driver.graphicsCapabilities
 
-        desktop.frame = Rect(origin: .zero, size: await driver.size)
+        // The same path a resize takes, so a window presented and maximized
+        // before the terminal's size was known fills the screen it opens on.
+        applyScreenSize(await driver.size)
         present(window)
         await presentFrameIfNeeded()
 

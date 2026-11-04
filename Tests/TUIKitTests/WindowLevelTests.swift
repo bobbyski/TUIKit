@@ -101,3 +101,27 @@ import Testing
     split.layoutIfNeeded()
     #expect(content.frame.minX == 11 && split.currentDividerPosition == 10, "revealing lost the divider")
 }
+
+@Test @MainActor func aWindowMaximizedBeforeRunFillsTheScreenItOpensOn() async throws {
+    // Before `run`, the desktop has no size yet, so a window maximized while
+    // setting up an app has nothing to fill. `run` sizes the desktop the way
+    // a resize does, which refits it.
+    let driver = HeadlessDriver(size: Size(width: 100, height: 30))
+    let app = App(driver: driver)
+    let window = FloatingWindow(title: "Gallery", frame: Rect(x: 2, y: 1, width: 40, height: 12))
+    window.maximizeInsets = EdgeInsets(top: 1, bottom: 1)
+    app.present(window)
+    window.maximize()
+
+    let session = Task { try await app.run(Window()) }
+    while await driver.presentCount == 0 {
+        await Task.yield()
+    }
+
+    #expect(window.windowState == .maximized)
+    #expect(window.frame == Rect(x: 0, y: 1, width: 100, height: 28),
+            "the whole screen, less the rows kept for the menu and status bars")
+
+    app.stop()
+    _ = try? await session.value
+}
