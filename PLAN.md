@@ -77,6 +77,12 @@ AppKit's shape, terminal's medium, Swift concurrency's execution model:
   busy-waiting, no synchronous `read()` on a calling thread, no semaphore
   parking. This is a hard acceptance criterion for every phase: a deliverable
   that blocks is not Done.
+  **One exception, made by Bobby on 2026-11-16:** `App.runUntilStopped(_:)`
+  (`App/App+Blocking.swift`) parks the main thread in the main run loop until
+  the app stops, for languages that compile onto Swift but cannot await a
+  main-actor call (Python through PySwift). It is the only blocking call in
+  TUIKit, it is never used by TUIKit itself, and a Swift program keeps using
+  `run(_:)`.
 - `MainActor`-isolated UI, instances over globals, clean shutdown (no
   `exit()` from framework code).
 - Views own local coordinates; containers own translation and clipping.
