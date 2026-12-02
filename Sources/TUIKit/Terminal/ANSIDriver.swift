@@ -122,6 +122,8 @@ public actor ANSIDriver: TerminalDriver {
                 let written = bytes[offset...].withUnsafeBytes { pointer -> Int in
                     #if canImport(Darwin)
                     Darwin.write(descriptor, pointer.baseAddress, pointer.count)
+                    #elseif canImport(Musl)
+                    Musl.write(descriptor, pointer.baseAddress, pointer.count)
                     #else
                     Glibc.write(descriptor, pointer.baseAddress, pointer.count)
                     #endif
@@ -1052,6 +1054,8 @@ public actor ANSIDriver: TerminalDriver {
                 _ = query.withUnsafeBytes { pointer in
                     #if canImport(Darwin)
                     Darwin.write(output, pointer.baseAddress, pointer.count)
+                    #elseif canImport(Musl)
+                    Musl.write(output, pointer.baseAddress, pointer.count)
                     #else
                     Glibc.write(output, pointer.baseAddress, pointer.count)
                     #endif
@@ -1251,6 +1255,8 @@ public actor ANSIDriver: TerminalDriver {
                     let written = bytes[offset...].withUnsafeBytes { pointer -> Int in
                         #if canImport(Darwin)
                         Darwin.write(descriptor, pointer.baseAddress, pointer.count)
+                        #elseif canImport(Musl)
+                        Musl.write(descriptor, pointer.baseAddress, pointer.count)
                         #else
                         Glibc.write(descriptor, pointer.baseAddress, pointer.count)
                         #endif
