@@ -428,30 +428,39 @@ public final class LEDMeter: TUIView {
 
         let available = max(0, stripEndX - stripStartX)
         guard available > 0 else { return }
-        let count = segmentCount.map { min(available, max(1, $0)) } ?? available
 
-        let litPrimary = value.map { Self.litCount(for: ramp.fraction(for: $0), count: count) } ?? 0
-        let litSecondaryTotal: Int = {
-            guard let sec = secondaryValue, sec > 0 else { return litPrimary }
-            let base = value ?? ramp.range.lowerBound
-            return max(litPrimary, Self.litCount(for: ramp.fraction(for: base + sec), count: count))
-        }()
-        let peakIdx = peak.flatMap { segmentIndex(for: $0, count: count) }
-        let recentIdx = recentPeak.flatMap { segmentIndex(for: $0, count: count) }
-
-        let stripRect = Rect(x: stripStartX, y: y, width: count, height: 1)
+        let stripRect = Rect(x: stripStartX, y: y, width: available, height: 1)
 
         // Tier 2: VectorTerminal (VTG) ChromeSurface upgrade when available & unoccluded.
         if let chrome = painter.chrome, chrome.covers(stripRect), !painter.isOccluded(stripRect) {
+            // When width is wide and segmentCount is automatic, use a 2-cell pitch (0.25 inset,
+            // 1.50 width) so every integer and half-integer glyphWidth (e.g. 6.5, 7.5, 8.5px)
+            // maps to strictly identical pixel widths and gaps with zero "pairs of two" aliasing.
+            let useDoublePitch = (segmentCount == nil) && available >= 20
+            let count = segmentCount.map { min(available, max(1, $0)) } ?? (useDoublePitch ? (available / 2) : available)
+            let pitch: Double = useDoublePitch ? 2.0 : (Double(available) / Double(count))
+            let bezelWidth = useDoublePitch ? Double(count * 2) : Double(available)
+
+            let litPrimary = value.map { Self.litCount(for: ramp.fraction(for: $0), count: count) } ?? 0
+            let litSecondaryTotal: Int = {
+                guard let sec = secondaryValue, sec > 0 else { return litPrimary }
+                let base = value ?? ramp.range.lowerBound
+                return max(litPrimary, Self.litCount(for: ramp.fraction(for: base + sec), count: count))
+            }()
+            let peakIdx = peak.flatMap { segmentIndex(for: $0, count: count) }
+            let recentIdx = recentPeak.flatMap { segmentIndex(for: $0, count: count) }
+
             painter.withBase(CellStyle()).fill(stripRect, with: .blank)
             chrome.rect(
                 "bezel",
-                ChromeRect(x: Double(stripStartX), y: Double(y) + 0.08, width: Double(count), height: 0.84),
+                ChromeRect(x: Double(stripStartX), y: Double(y) + 0.08, width: bezelWidth, height: 0.84),
                 fill: ChromeColor(red: 0x0B, green: 0x0E, blue: 0x13),
                 stroke: ChromeColor(red: 0x2A, green: 0x33, blue: 0x40),
                 lineWidth: 0.04,
                 radius: 0.14
             )
+            let inset: Double = pitch >= 1.99 ? 0.25 : pitch * 0.22
+            let segW: Double = max(0.30, pitch - inset * 2.0)
             for i in 0..<count {
                 let frac = count > 1 ? Double(i) / Double(count - 1) : 0
                 let isPrimaryLit = i < litPrimary
@@ -466,17 +475,27 @@ public final class LEDMeter: TUIView {
                 chrome.rect(
                     "seg_\(i)",
                     ChromeRect(
-                        x: Double(stripStartX + i) + 0.10,
-                        y: Double(y) + 0.20,
-                        width: 0.80,
-                        height: 0.60
+                        x: Double(stripStartX) + Double(i) * pitch + inset,
+                        y: Double(y) + 0.18,
+                        width: segW,
+                        height: 0.64
                     ),
                     fill: fill,
-                    radius: 0.12
+                    radius: 0.14
                 )
             }
             return
         }
+
+        let count = segmentCount.map { min(available, max(1, $0)) } ?? available
+        let litPrimary = value.map { Self.litCount(for: ramp.fraction(for: $0), count: count) } ?? 0
+        let litSecondaryTotal: Int = {
+            guard let sec = secondaryValue, sec > 0 else { return litPrimary }
+            let base = value ?? ramp.range.lowerBound
+            return max(litPrimary, Self.litCount(for: ramp.fraction(for: base + sec), count: count))
+        }()
+        let peakIdx = peak.flatMap { segmentIndex(for: $0, count: count) }
+        let recentIdx = recentPeak.flatMap { segmentIndex(for: $0, count: count) }
 
         // Tier 1: ANSI / Unicode cells (or ASCII fallback).
         let litGlyph: Character = asciiFallback ? "#" : "▮"

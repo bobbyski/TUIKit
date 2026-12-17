@@ -143,6 +143,22 @@ private func renderControl(
     #expect(chrome.contains { $0.id.contains("bezel") })
     let segCommands = chrome.filter { $0.id.contains("seg_") }
     #expect(segCommands.count == 10)
+
+    // Wide automatic-count meter at half-integer glyphWidth (7.5px) must produce strictly equal
+    // pixel widths and pixel gaps with zero "groups of two" rounding aliasing.
+    let wide = LEDMeter(axis: .horizontal, ramp: .load, value: 50)
+    wide.valueText = nil
+    let (_, wideChrome) = renderControl(wide, size: Size(width: 40, height: 1), chrome: true)
+    let mapper = CellPixelMapper(glyphWidth: 7.5, glyphHeight: 15.0)
+    let pixelRects: [(x: Int, y: Int, width: Int, height: Int)] = wideChrome.compactMap { cmd in
+        guard cmd.id.contains("seg_"), case .rect(let r, _, _, _, _, _) = cmd.shape else { return nil }
+        return mapper.rect(r)
+    }
+    #expect(pixelRects.count == 20)
+    let widths = Set(pixelRects.map(\.width))
+    let gaps = Set(zip(pixelRects, pixelRects.dropFirst()).map { $1.x - ($0.x + $0.width) })
+    #expect(widths.count == 1, "all LED segments must have identical pixel width")
+    #expect(gaps.count == 1, "all gaps between LED segments must be identical (no pairs of two)")
 }
 
 // MARK: - LEDLamp & LEDHeader
