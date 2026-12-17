@@ -371,20 +371,50 @@ public final class LineChart: TUIView {
             ))
         }
 
-        // The area reading: a translucent polygon closed along the axis,
-        // under its own trace.
-        if oneSeries.fillsArea, let first = points.first, let last = points.last {
+        // The area reading: translucent convex trapezoids closed along the axis,
+        // one per data segment under the trace. Splitting into per-segment
+        // trapezoids/triangles keeps every polygon strictly convex so VTG's
+        // triangle-fan polygon fill never shoots diagonal chords across peaks
+        // and valleys.
+        if oneSeries.fillsArea {
             var fill = ink
             fill.alpha = 90
 
-            chrome.polygon(
-                key + "-area",
-                points: points + [
-                    ChromePoint(x: last.x, y: bottom),
-                    ChromePoint(x: first.x, y: bottom),
-                ],
-                fill: fill
-            )
+            let areaSampleCount = max(2, min(plotWidth, max(2, oneSeries.values.count)))
+            var areaPoints: [ChromePoint] = []
+            areaPoints.reserveCapacity(areaSampleCount)
+            for idx in 0..<areaSampleCount {
+                let progress = Double(idx) / Double(areaSampleCount - 1)
+                let value = sample(oneSeries.values, at: idx, plotWidth: areaSampleCount)
+                let clamped = min(max(value, domain.lowerBound), domain.upperBound)
+                let fraction = (clamped - domain.lowerBound) / (domain.upperBound - domain.lowerBound)
+                areaPoints.append(ChromePoint(
+                    x: Double(plotLeft) + progress * (Double(plotWidth) - 0.4) + 0.2,
+                    y: bottom - fraction * (bottom - top)
+                ))
+            }
+
+            var emitted = 0
+            for idx in 0..<(areaPoints.count - 1) {
+                let p0 = areaPoints[idx]
+                let p1 = areaPoints[idx + 1]
+                let p0AtBase = p0.y >= bottom - 0.0001
+                let p1AtBase = p1.y >= bottom - 0.0001
+                if p0AtBase && p1AtBase { continue }
+
+                let quad: [ChromePoint]
+                if p0AtBase {
+                    quad = [ChromePoint(x: p0.x, y: bottom), p1, ChromePoint(x: p1.x, y: bottom)]
+                } else if p1AtBase {
+                    quad = [p0, ChromePoint(x: p1.x, y: bottom), ChromePoint(x: p0.x, y: bottom)]
+                } else {
+                    quad = [p0, p1, ChromePoint(x: p1.x, y: bottom), ChromePoint(x: p0.x, y: bottom)]
+                }
+
+                let segKey = emitted == 0 ? (key + "-area") : "\(key)-area-\(emitted)"
+                chrome.polygon(segKey, points: quad, fill: fill)
+                emitted += 1
+            }
         }
 
         chrome.polyline(key, points: points, color: ink, width: 0.09)

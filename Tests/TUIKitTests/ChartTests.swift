@@ -636,6 +636,33 @@ private func chromeRendered(_ view: TUIView, width: Int, height: Int, theme: The
     #expect((fill?.alpha ?? 255) < 255, "the fill is translucent so grid/backing reads through")
 }
 
+@Test @MainActor func lineChartMultiPeakAreaEmitsStrictlyConvexTrapezoids() {
+    // A multi-peak curve with valleys touching zero would produce self-overlapping
+    // fan chords if sent as one concave polygon; VTG must receive strictly convex
+    // per-segment triangles/trapezoids (<= 4 vertices each) and skip zero spans.
+    let chart = LineChart(series: [
+        .init(label: "bursts", values: [2, 0, 15, 4, 18, 0, 0, 12, 0], fillsArea: true),
+    ])
+    chart.theme = .turbo
+    chart.yDomain = 0...20
+
+    let (commands, _) = chromeRendered(chart, width: 40, height: 10, theme: .turbo)
+    let areaPolygons = commands.compactMap { command -> [ChromePoint]? in
+        guard command.id.contains("-area"),
+              case .polygon(let pts, let fill, _, _) = command.shape else {
+            return nil
+        }
+        #expect((fill?.alpha ?? 255) < 255)
+        return pts
+    }
+
+    // 8 total segments; segment 5->6 is [0, 0] and skipped -> 7 convex pieces.
+    #expect(areaPolygons.count == 7, "expected 7 non-zero convex area pieces, got \(areaPolygons.count)")
+    for pts in areaPolygons {
+        #expect(pts.count == 3 || pts.count == 4, "every area piece must be a convex triangle or trapezoid, got \(pts.count) vertices")
+    }
+}
+
 @Test func sectorPathsApproximateArcsHonestly() {
     // Quarter circle from 12 to 3 o'clock, radius 100 at origin 200,200.
     let payload = ChromeSectorPath.payload(centerX: 200, centerY: 200, radius: 100, innerRadius: 0, start: 0, end: Double.pi / 2)
